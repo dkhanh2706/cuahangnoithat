@@ -162,7 +162,7 @@ export const COLLECTIONS = [
     badge: "TIỆN NGHI HIỆN ĐẠI",
     banner_image: "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1920&q=85",
     thumbnail: "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1000&q=85",
-    tagline: "Đảo bếp đá nhân tạo kết hợp hệ tủ lưu trữ module và ghế bar sang trọng",
+    tagline: "Đảo bếp di động gỗ kết hợp ghế bar và đèn thả cho góc bếp gọn đẹp",
     description: "Biến căn bếp thành trung tâm của những bữa tiệc trà, nấu nướng đầy ắp tiếng cười cùng các thiết kế thông minh, bề mặt dễ lau chùi.",
     design_story: "Không gian bếp mở là trái tim của ngôi nhà hiện đại. Bộ sưu tập Nordic Island cung cấp giải pháp lưu trữ khép kín thông minh, giấu đi sự bừa bộn và phô diễn nét thanh lịch của các đường cong gỗ và mặt đá trắng tinh khôi.",
     color_palette: [

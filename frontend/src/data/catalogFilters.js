@@ -19,7 +19,7 @@ export const ROOM_BANNERS = {
     name: "Phòng ăn & Bếp",
     eyebrow: "ẤM ÁP TỪNG BỮA CƠM",
     title: "Sum Vầy Bên Bàn Ăn Gia Đình",
-    description: "Bàn ăn thông minh mở rộng và ghế ăn Hans Wegner ôm trọn lưng, kết hợp cùng mặt bàn xử lý sáp thực vật kháng nước an toàn.",
+    description: "Bàn ăn thông minh mở rộng và ghế ăn tựa cong ôm trọn lưng, kết hợp cùng mặt bàn xử lý sáp thực vật kháng nước an toàn.",
     image: "https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1600&q=85",
   },
   "phong-lam-viec": {
@@ -70,6 +70,11 @@ export const FILTER_MATERIALS = [
   "Vải linen",
   "Đá cẩm thạch",
   "Kim loại",
+  "Vải nhung",
+  "Vải nỉ",
+  "Da PU",
+  "Gốm",
+  "Mây nhựa",
 ];
 
 export const FILTER_COLORS = [

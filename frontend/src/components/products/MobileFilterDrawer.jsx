@@ -1,7 +1,6 @@
 import { X } from "lucide-react";
-import { FILTER_ROOMS, FILTER_CATEGORIES, FILTER_MATERIALS } from "../../data/catalogFilters";
 
-function MobileFilterDrawer({ setMobileDrawerOpen, filteredProducts, filters }) {
+function MobileFilterDrawer({ options, setMobileDrawerOpen, filteredProducts, filters }) {
   const { selectedRoom, setSelectedRoom, selectedCat, setSelectedCat, selectedMaterial, setSelectedMaterial } = filters;
   return (
     <div
@@ -26,7 +25,7 @@ function MobileFilterDrawer({ setMobileDrawerOpen, filteredProducts, filters }) 
         <div className="filter-group">
           <span className="filter-group-title">Không gian sống</span>
           <div className="filter-options-list">
-            {FILTER_ROOMS.map((r) => (
+            {options.rooms.map((r) => (
               <label key={r.slug} className="filter-radio-item">
                 <input
                   type="radio"
@@ -43,7 +42,7 @@ function MobileFilterDrawer({ setMobileDrawerOpen, filteredProducts, filters }) 
         <div className="filter-group">
           <span className="filter-group-title">Danh mục</span>
           <div className="filter-options-list">
-            {FILTER_CATEGORIES.map((c) => (
+            {options.categories.map((c) => (
               <label key={c.slug} className="filter-radio-item">
                 <input
                   type="radio"
@@ -60,7 +59,7 @@ function MobileFilterDrawer({ setMobileDrawerOpen, filteredProducts, filters }) 
         <div className="filter-group">
           <span className="filter-group-title">Chất liệu</span>
           <div className="filter-options-list">
-            {FILTER_MATERIALS.map((mat) => (
+            {options.materials.map((mat) => (
               <label key={mat} className="filter-radio-item">
                 <input
                   type="radio"

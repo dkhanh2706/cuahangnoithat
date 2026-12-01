@@ -1,7 +1,6 @@
 import { SlidersHorizontal, ChevronRight } from "lucide-react";
-import { FILTER_ROOMS, FILTER_CATEGORIES, FILTER_MATERIALS, FILTER_COLORS, FILTER_STYLES } from "../../data/catalogFilters";
 
-function FilterSidebar({ setCurrentPage, openSections, toggleSection, handleResetFilters, activeFiltersCount, filters }) {
+function FilterSidebar({ options, setCurrentPage, openSections, toggleSection, handleResetFilters, activeFiltersCount, filters }) {
   const { selectedRoom, setSelectedRoom, selectedCat, setSelectedCat, maxPrice, setMaxPrice, selectedMaterial, setSelectedMaterial, selectedColor, setSelectedColor, selectedStyle, setSelectedStyle, onlyInStock, setOnlyInStock } = filters;
   return (
     <aside className="filter-sidebar">
@@ -30,7 +29,7 @@ function FilterSidebar({ setCurrentPage, openSections, toggleSection, handleRese
         </button>
         {openSections.room && (
           <div className="filter-options-list accordion-body">
-            {FILTER_ROOMS.map((r) => (
+            {options.rooms.map((r) => (
               <label
                 key={r.slug}
                 className={`filter-radio-item ${selectedRoom === r.slug ? "active" : ""}`}
@@ -62,7 +61,7 @@ function FilterSidebar({ setCurrentPage, openSections, toggleSection, handleRese
         </button>
         {openSections.category && (
           <div className="filter-options-list accordion-body">
-            {FILTER_CATEGORIES.map((c) => (
+            {options.categories.map((c) => (
               <label
                 key={c.slug}
                 className={`filter-radio-item ${selectedCat === c.slug ? "active" : ""}`}
@@ -127,7 +126,7 @@ function FilterSidebar({ setCurrentPage, openSections, toggleSection, handleRese
         </button>
         {openSections.material && (
           <div className="filter-options-list accordion-body">
-            {FILTER_MATERIALS.map((mat) => (
+            {options.materials.map((mat) => (
               <label
                 key={mat}
                 className={`filter-radio-item ${selectedMaterial === mat ? "active" : ""}`}
@@ -160,7 +159,7 @@ function FilterSidebar({ setCurrentPage, openSections, toggleSection, handleRese
         {openSections.color && (
           <div className="accordion-body">
             <div className="color-swatches-grid">
-              {FILTER_COLORS.map((col) => (
+              {options.colors.map((col) => (
                 <button
                   key={col.name}
                   className={`color-swatch-btn ${selectedColor === col.name ? "active" : ""}`}
@@ -194,7 +193,7 @@ function FilterSidebar({ setCurrentPage, openSections, toggleSection, handleRese
         </button>
         {openSections.style && (
           <div className="filter-options-list accordion-body">
-            {FILTER_STYLES.map((st) => (
+            {options.styles.map((st) => (
               <label
                 key={st}
                 className={`filter-radio-item ${selectedStyle === st ? "active" : ""}`}

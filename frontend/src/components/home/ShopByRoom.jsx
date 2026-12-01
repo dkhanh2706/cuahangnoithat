@@ -6,7 +6,6 @@ const rooms = [
   {
     name: "Phòng khách",
     slug: "phong-khach",
-    category_id: 1,
     count: 24,
     image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=80",
     tag: "Tâm điểm ngôi nhà",
@@ -14,7 +13,6 @@ const rooms = [
   {
     name: "Phòng ngủ",
     slug: "phong-ngu",
-    category_id: 2,
     count: 18,
     image: "https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=800&q=80",
     tag: "Bình yên & Thư thái",
@@ -22,7 +20,6 @@ const rooms = [
   {
     name: "Phòng ăn & Bếp",
     slug: "phong-an",
-    category_id: 3,
     count: 16,
     image: "https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=800&q=80",
     tag: "Khoảnh khắc sum vầy",
@@ -30,7 +27,6 @@ const rooms = [
   {
     name: "Phòng làm việc",
     slug: "phong-lam-viec",
-    category_id: 4,
     count: 12,
     image: "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=800&q=80",
     tag: "Khơi nguồn sáng tạo",
@@ -38,7 +34,7 @@ const rooms = [
   {
     name: "Góc thư giãn",
     slug: "thu-gian",
-    category_id: 1,
+    query: "type=ghe",
     count: 10,
     image: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=800&q=80",
     tag: "Tận hưởng cuộc sống",
@@ -71,7 +67,7 @@ function ShopByRoom() {
           <article
             key={room.slug}
             className={`shop-room-card ${index === 0 ? "card-featured" : ""}`}
-            onClick={() => navigate(`/products?category=${room.category_id}`)}
+            onClick={() => navigate(`/products?${room.query || `room=${room.slug}`}`)}
           >
             <div className="card-image-wrapper">
               <img src={room.image} alt={room.name} loading="lazy" />

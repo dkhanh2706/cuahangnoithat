@@ -1,7 +1,8 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://127.0.0.1:8000",
+  // Same origin: the Vite proxy forwards to the backend, so other devices on the network work too.
+  baseURL:import.meta.env.VITE_API_URL || window.location.origin,
 
   headers: {
     "Content-Type": "application/json",

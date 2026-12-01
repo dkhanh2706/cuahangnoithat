@@ -5,6 +5,7 @@ import api from "../services/api";
 import { toCatalogProduct } from "../services/catalog";
 import { useCart } from "../context/CartContext";
 import { ROOM_BANNERS } from "../data/catalogFilters";
+import { withFilterFields, availableOptions, matchesRoom, matchesCategory, matchesMaterial, matchesColor, matchesStyle } from "../data/productFilters";
 import FilterSidebar from "../components/products/FilterSidebar";
 import CatalogToolbar from "../components/products/CatalogToolbar";
 import CatalogMeta from "../components/products/CatalogMeta";
@@ -78,8 +79,13 @@ function Products() {
       try {
         setLoading(true);
         // Danh sách sản phẩm đã kèm ảnh, không cần gọi API ảnh riêng cho từng sản phẩm.
-        const res = await api.get("/api/products");
-        setProducts((res.data || []).map(toCatalogProduct));
+        // Categories and collections only feed the filters; the list still shows without them.
+        const [res, categories, memberships] = await Promise.all([
+          api.get("/api/products"),
+          api.get("/api/categories").catch(() => ({ data: [] })),
+          api.get("/api/collections/products").catch(() => ({ data: {} })),
+        ]);
+        setProducts(withFilterFields((res.data || []).map(toCatalogProduct), categories.data, memberships.data));
       } catch (err) {
         console.error("Không thể tải sản phẩm:", err);
         setProducts([]);
@@ -144,16 +150,12 @@ function Products() {
 
     // Room / Collection
     if (selectedRoom !== "all") {
-      result = result.filter(
-        (p) =>
-          p.room_slug === selectedRoom ||
-          String(p.category_id) === String(selectedRoom)
-      );
+      result = result.filter((p) => matchesRoom(p, selectedRoom));
     }
 
     // Category / Type
     if (selectedCat !== "all") {
-      result = result.filter((p) => p.category === selectedCat);
+      result = result.filter((p) => matchesCategory(p, selectedCat));
     }
 
     // Keyword Search
@@ -164,7 +166,7 @@ function Products() {
           p.name?.toLowerCase().includes(q) ||
           p.material?.toLowerCase().includes(q) ||
           p.description?.toLowerCase().includes(q) ||
-          p.style?.toLowerCase().includes(q)
+          p.styles.some((style) => style.toLowerCase().includes(q))
       );
     }
 
@@ -175,22 +177,22 @@ function Products() {
 
     // Material
     if (selectedMaterial !== "Tất cả") {
-      result = result.filter((p) => p.material === selectedMaterial);
+      result = result.filter((p) => matchesMaterial(p, selectedMaterial));
     }
 
     // Color
     if (selectedColor !== "Tất cả") {
-      result = result.filter((p) => p.color === selectedColor);
+      result = result.filter((p) => matchesColor(p, selectedColor));
     }
 
     // Style
     if (selectedStyle !== "Tất cả") {
-      result = result.filter((p) => p.style === selectedStyle);
+      result = result.filter((p) => matchesStyle(p, selectedStyle));
     }
 
     // In Stock Only
     if (onlyInStock) {
-      result = result.filter((p) => (p.stock || 0) > 0 && p.badge !== "Hết hàng");
+      result = result.filter((p) => p.stock > 0);
     }
 
     // Sorting
@@ -220,6 +222,8 @@ function Products() {
     onlyInStock,
     selectedSort,
   ]);
+
+  const options = useMemo(() => availableOptions(products), [products]);
 
   // Pagination calculation
   const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE) || 1;
@@ -287,7 +291,7 @@ function Products() {
 
       {/* 2. MAIN LAYOUT: SIDEBAR + PRODUCTS CATALOG */}
       <div className="products-main-layout">
-        <FilterSidebar setCurrentPage={setCurrentPage} openSections={openSections} toggleSection={toggleSection} handleResetFilters={handleResetFilters} activeFiltersCount={activeFiltersCount} filters={filters} />
+        <FilterSidebar options={options} setCurrentPage={setCurrentPage} openSections={openSections} toggleSection={toggleSection} handleResetFilters={handleResetFilters} activeFiltersCount={activeFiltersCount} filters={filters} />
 
         {/* RIGHT CATALOG CONTAINER */}
         <main className="catalog-content-main">
@@ -377,7 +381,7 @@ function Products() {
 
       {/* MOBILE FILTER DRAWER */}
       {mobileDrawerOpen && (
-        <MobileFilterDrawer setMobileDrawerOpen={setMobileDrawerOpen} filteredProducts={filteredProducts} filters={filters} />
+        <MobileFilterDrawer options={options} setMobileDrawerOpen={setMobileDrawerOpen} filteredProducts={filteredProducts} filters={filters} />
       )}
     </div>
   );

@@ -40,11 +40,7 @@ function ProductDetail() {
         // Try getting images
         try {
           const imgRes = await api.get(`/api/products/${id}/images`);
-          const imgs = imgRes.data.map((i) =>
-            i.image_url.startsWith("http")
-              ? i.image_url
-              : `http://127.0.0.1:8000${i.image_url}`
-          );
+          const imgs = imgRes.data.map((i) => productImageUrl(i.image_url));
           setProduct({ ...p, images: imgs });
           setSelectedImage(imgs[0] || "");
         } catch {

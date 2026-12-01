@@ -8,6 +8,7 @@ import {
   Check,
 } from "lucide-react";
 import { useCart } from "../../context/CartContext";
+import { productImageUrl } from "../../services/media";
 import "../../styles/home/ProductShowcase.css";
 
 function ProductShowcase({ products = [], loading = false }) {
@@ -48,10 +49,7 @@ function ProductShowcase({ products = [], loading = false }) {
 
   const getImageUrl = (product) => {
     if (product.primary_image) {
-      if (product.primary_image.startsWith("http")) {
-        return product.primary_image;
-      }
-      return `http://127.0.0.1:8000${product.primary_image}`;
+      return productImageUrl(product.primary_image);
     }
     return "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80";
   };
