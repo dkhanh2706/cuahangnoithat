@@ -224,6 +224,9 @@ def advise(request, products):
     total = Decimal(0)
     for role in data["roles"]:
         choices = [p for p in candidates if product_kind(p) == role and (budget is None or total + p.price <= budget)]
+        # Món ngoài trời chỉ vào bộ ban công; bộ ban công ưu tiên chúng.
+        outdoor = [p for p in choices if any(term in normalize(p.name) for term in ("ban cong", "ngoai troi"))]
+        choices = outdoor or choices if room == "outdoor" else [p for p in choices if p not in outdoor]
         if choices:
             selected.append(choices[0])
             total += choices[0].price

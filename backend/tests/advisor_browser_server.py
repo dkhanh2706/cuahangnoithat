@@ -34,7 +34,7 @@ fixture = FurnitureAdvisorTests()
 fixture.setUp()
 seed_collections(fixture.db)
 app = fixture.app
-admin_user = User(full_name="Admin kiểm thử", email="adminhdk@gmail.com", password_hash="unused", role="ADMIN", status=True)
+admin_user = User(full_name="Admin kiểm thử", email="admin@gmail.com", password_hash="unused", role="ADMIN", status=True)
 customer_user = User(full_name="Khách kiểm thử", email="browser-live@example.com", password_hash="unused", role="CUSTOMER", status=True)
 fixture.db.add_all([admin_user, customer_user]); fixture.db.commit()
 admin_credentials = {"access_token": create_access_token({"sub": str(admin_user.id)}), "user": {"id": admin_user.id, "full_name": admin_user.full_name, "email": admin_user.email, "role": admin_user.role}}

@@ -29,7 +29,7 @@ class ProductManagementTests(unittest.TestCase):
             connection.execute("PRAGMA foreign_keys=ON")
         Base.metadata.create_all(self.engine)
         self.db = sessionmaker(bind=self.engine)()
-        self.admin = User(full_name="Admin", email="adminhdk@gmail.com", password_hash="unused", role="ADMIN", status=True)
+        self.admin = User(full_name="Admin", email="admin@gmail.com", password_hash="unused", role="ADMIN", status=True)
         self.customer = User(full_name="Khách", email="customer@example.com", password_hash="unused", role="CUSTOMER", status=True)
         self.db.add_all([self.admin, self.customer])
         self.db.commit()

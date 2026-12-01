@@ -64,6 +64,15 @@ class FurnitureAdvisorTests(unittest.TestCase):
             self.assertEqual(product["price"], float(self.db.get(Product, product["id"]).price))
             self.assertTrue(product["primary_image"].startswith("https://"))
 
+    def test_outdoor_items_stay_in_outdoor_bundle(self):
+        def names(message):
+            return [item["product"]["name"] for item in self.chat(message)["offers"][0]["items"]]
+        outdoor = names("Tư vấn ban công")
+        self.assertEqual(len(outdoor), 2)
+        self.assertTrue(all("Ngoài Trời" in name or "Ban Công" in name for name in outdoor), outdoor)
+        living = names("Tư vấn phòng khách")
+        self.assertFalse(any("Ban Công" in name for name in living), living)
+
     def test_singles_and_multiturn_budget(self):
         result = self.chat("Tìm sofa dưới 15 triệu")
         self.assertGreater(len(result["offers"]), 0)

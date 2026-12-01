@@ -15,7 +15,7 @@ from database.migrate_store_features import seed_collections
 class StoreCompletionTests(unittest.TestCase):
     def setUp(self):
         review_tests.StoreReviewTests.setUp(self)
-        self.admin = User(full_name="Admin", email="adminhdk@gmail.com", password_hash="unused", role="ADMIN", status=True)
+        self.admin = User(full_name="Admin", email="admin@gmail.com", password_hash="unused", role="ADMIN", status=True)
         self.db.add(self.admin)
         self.db.commit()
         self.actor = self.admin

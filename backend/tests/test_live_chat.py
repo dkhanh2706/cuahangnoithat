@@ -20,7 +20,7 @@ class LiveChatTests(unittest.TestCase):
         self.fixture = catalog_tests.FurnitureAdvisorTests()
         self.fixture.setUp()
         self.db = self.fixture.db
-        self.admin = User(full_name="Admin thử", email="adminhdk@gmail.com", role="ADMIN", status=True, password_hash="unused")
+        self.admin = User(full_name="Admin thử", email="admin@gmail.com", role="ADMIN", status=True, password_hash="unused")
         self.customer = User(full_name="Khách thử", email="live@example.com", role="CUSTOMER", status=True, password_hash="unused")
         self.db.add_all([self.admin, self.customer]); self.db.commit()
         self.now = 1000.0

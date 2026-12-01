@@ -9,7 +9,7 @@
           "x": 42,
           "y": 70,
           "product_id": 1,
-          "label": "Sofa Góc Scandinavia Nord"
+          "label": "Sofa Góc L-Shape Scandinavia Nord"
         }
       },
       {
@@ -19,17 +19,17 @@
           "x": 64,
           "y": 76,
           "product_id": 2,
-          "label": "Bàn Trà Tròn Đôi Slate Marble"
+          "label": "Bàn Trà Tròn Đôi Slate Marble & Walnut"
         }
       },
       {
-        "name": "Ghế Thư Giãn Lounge Chair Eames Style",
+        "name": "Ghế Thư Giãn Da Kèm Đôn",
         "hotspot": {
           "id": "h3",
           "x": 22,
           "y": 64,
           "product_id": 3,
-          "label": "Ghế Lounge Chair Thư Giãn"
+          "label": "Ghế Thư Giãn Da Kèm Đôn"
         }
       },
       {
@@ -39,7 +39,7 @@
           "x": 80,
           "y": 46,
           "product_id": 12,
-          "label": "Đèn Cây Đứng Nordic Arc"
+          "label": "Đèn Cây Đứng Nordic Arc Brass Floor Lamp"
         }
       },
       {
@@ -49,12 +49,8 @@
           "x": 90,
           "y": 70,
           "product_id": 7,
-          "label": "Kệ Tivi Walnut Floating"
+          "label": "Tủ Kệ Tivi Gỗ Óc Chó Walnut Floating Console"
         }
-      },
-      {
-        "name": "Bàn Cà Phê Gỗ Tái Chế Reclaimed Wood Coffee Table",
-        "hotspot": null
       }
     ]
   },
@@ -68,7 +64,7 @@
           "x": 50,
           "y": 68,
           "product_id": 4,
-          "label": "Giường Ngủ Muji Zen Minimalist"
+          "label": "Giường Ngủ Nhật Bản Muji Zen Minimalist"
         }
       },
       {
@@ -78,7 +74,7 @@
           "x": 20,
           "y": 65,
           "product_id": 13,
-          "label": "Tủ Đầu Giường Gỗ Tần Bì"
+          "label": "Tủ Đầu Giường Gỗ Tần Bì Có Ngăn Khóa Nightstand"
         }
       },
       {
@@ -88,21 +84,21 @@
           "x": 22,
           "y": 50,
           "product_id": 24,
-          "label": "Đèn Ngủ Gốm Thủ Công Ceramic"
+          "label": "Đèn Ngủ Để Bàn Ceramic Table Lamp Gốm Thủ Công"
         }
       },
       {
-        "name": "Bàn Trang Điểm Gỗ Sồi Gương LED Vanity Table",
+        "name": "Bàn Trang Điểm Gỗ Kèm Gương",
         "hotspot": {
           "id": "h4",
           "x": 82,
           "y": 60,
           "product_id": 18,
-          "label": "Bàn Phấn Gỗ Sồi Gương LED"
+          "label": "Bàn Trang Điểm Gỗ Kèm Gương"
         }
       },
       {
-        "name": "Tủ Giày Cửa Gỗ Kết Hợp Gương Full-Length Shoe Cabinet",
+        "name": "Tủ Ngăn Kéo Gỗ Tần Bì 5 Tầng",
         "hotspot": null
       }
     ]
@@ -117,31 +113,31 @@
           "x": 48,
           "y": 68,
           "product_id": 5,
-          "label": "Bàn Ăn Mở Rộng OAK Nature"
+          "label": "Bàn Ăn Mở Rộng Bắc Âu OAK Nature"
         }
       },
       {
-        "name": "Bộ 4 Ghế Ăn Bọc Đệm Elbow Hans Wegner",
+        "name": "Bộ 4 Ghế Ăn Tựa Cong Bọc Đệm",
         "hotspot": {
           "id": "h2",
           "x": 30,
           "y": 72,
           "product_id": 6,
-          "label": "Bộ 4 Ghế Ăn Elbow Hans Wegner"
+          "label": "Bộ 4 Ghế Ăn Tựa Cong Bọc Đệm"
         }
       },
       {
-        "name": "Đèn Thả Bàn Ăn 3 Bóng Nghệ Thuật Trio Pendant",
+        "name": "Đèn Thả Bàn Ăn Chao Kim Loại",
         "hotspot": {
           "id": "h3",
           "x": 50,
           "y": 32,
           "product_id": 16,
-          "label": "Đèn Thả Bàn Ăn 3 Bóng Trio"
+          "label": "Đèn Thả Bàn Ăn Chao Kim Loại"
         }
       },
       {
-        "name": "Tủ Bếp Trên Dưới Hiện Đại Kitchen Cabinet Set",
+        "name": "Bàn Đảo Bếp Di Động Gỗ Sồi",
         "hotspot": null
       },
       {
@@ -151,7 +147,7 @@
           "x": 85,
           "y": 60,
           "product_id": 23,
-          "label": "Ghế Bar Chân Gỗ Cao"
+          "label": "Ghế Bar Cao Chân Gỗ Bọc Da PU Counter Stool"
         }
       }
     ]
@@ -166,27 +162,27 @@
           "x": 45,
           "y": 64,
           "product_id": 8,
-          "label": "Bàn Làm Việc Studio Gỗ Sồi"
+          "label": "Bàn Làm Việc Studio Desk Gỗ Sồi Có Ngăn Kéo"
         }
       },
       {
-        "name": "Ghế Làm Việc Công Thái Học Herman Leather Office Chair",
+        "name": "Ghế Công Thái Học Bọc Da",
         "hotspot": {
           "id": "h2",
           "x": 55,
           "y": 70,
           "product_id": 14,
-          "label": "Ghế Làm Việc Herman Leather"
+          "label": "Ghế Công Thái Học Bọc Da"
         }
       },
       {
-        "name": "Kệ Sách Cây Khung Thép 5 Tầng Bookshelf Minimal",
+        "name": "Kệ Sách Khung Thép Gỗ Sồi",
         "hotspot": {
           "id": "h3",
           "x": 82,
           "y": 45,
           "product_id": 15,
-          "label": "Kệ Sách Cây Khung Thép 5 Tầng"
+          "label": "Kệ Sách Khung Thép Gỗ Sồi"
         }
       },
       {
@@ -200,7 +196,7 @@
           "x": 20,
           "y": 40,
           "product_id": 19,
-          "label": "Kệ Trang Trí Floating Wall Shelf"
+          "label": "Kệ Trang Trí Floating Wall Shelf Gỗ Tần Bì 3 Tầng"
         }
       }
     ]
@@ -209,13 +205,13 @@
     "slug": "phong-bep-nordic-island",
     "products": [
       {
-        "name": "Tủ Bếp Trên Dưới Hiện Đại Kitchen Cabinet Set",
+        "name": "Bàn Đảo Bếp Di Động Gỗ Sồi",
         "hotspot": {
           "id": "h1",
           "x": 50,
           "y": 62,
           "product_id": 22,
-          "label": "Tủ Bếp Trên Dưới Module"
+          "label": "Bàn Đảo Bếp Di Động Gỗ Sồi"
         }
       },
       {
@@ -225,17 +221,17 @@
           "x": 35,
           "y": 75,
           "product_id": 23,
-          "label": "Ghế Bar Cao Chân Gỗ Bọc Da"
+          "label": "Ghế Bar Cao Chân Gỗ Bọc Da PU Counter Stool"
         }
       },
       {
-        "name": "Đèn Thả Bàn Ăn 3 Bóng Nghệ Thuật Trio Pendant",
+        "name": "Đèn Thả Bàn Ăn Chao Kim Loại",
         "hotspot": {
           "id": "h3",
           "x": 50,
           "y": 30,
           "product_id": 16,
-          "label": "Đèn Thả Trần Hiện Đại"
+          "label": "Đèn Thả Bàn Ăn Chao Kim Loại"
         }
       },
       {
@@ -254,17 +250,17 @@
           "x": 45,
           "y": 68,
           "product_id": 20,
-          "label": "Sofa 3 Chỗ Bọc Da Ý Milano"
+          "label": "Sofa 3 Chỗ Bọc Da Ý Premium Leather Milano"
         }
       },
       {
-        "name": "Bàn Cà Phê Gỗ Tái Chế Reclaimed Wood Coffee Table",
+        "name": "Bàn Trà Tân Cổ Điển Mặt Đá Chân Mạ Vàng",
         "hotspot": {
           "id": "h2",
           "x": 68,
           "y": 74,
           "product_id": 21,
-          "label": "Bàn Cà Phê Gỗ Tái Chế Mạ Vàng"
+          "label": "Bàn Trà Tân Cổ Điển Mặt Đá Chân Mạ Vàng"
         }
       },
       {
@@ -274,22 +270,18 @@
           "x": 20,
           "y": 65,
           "product_id": 9,
-          "label": "Sofa Văng Đôi Cozy Velvet Green"
+          "label": "Sofa Văng Đôi 2 Chỗ Cozy Velvet Green"
         }
       },
       {
-        "name": "Sofa Đơn Accent Chair Bọc Nhung Blush Pink",
+        "name": "Ghế Bành Tân Cổ Điển Chần Nút",
         "hotspot": {
           "id": "h4",
           "x": 80,
           "y": 62,
           "product_id": 17,
-          "label": "Sofa Đơn Accent Chair Blush Pink"
+          "label": "Ghế Bành Tân Cổ Điển Chần Nút"
         }
-      },
-      {
-        "name": "Ghế Xích Đu Trong Nhà Rattan Swing Chair Boho",
-        "hotspot": null
       }
     ]
   },
@@ -303,7 +295,7 @@
           "x": 48,
           "y": 68,
           "product_id": 10,
-          "label": "Giường Ngủ Cloud King Size"
+          "label": "Giường Ngủ Bọc Vải Nệm Cloud King Size"
         }
       },
       {
@@ -313,17 +305,17 @@
           "x": 82,
           "y": 55,
           "product_id": 11,
-          "label": "Tủ Quần Áo Cánh Kính Minimalist"
+          "label": "Tủ Quần Áo Cánh Kính Khung Nhôm Minimalist"
         }
       },
       {
-        "name": "Bàn Trang Điểm Gỗ Sồi Gương LED Vanity Table",
+        "name": "Bàn Trang Điểm Gỗ Kèm Gương",
         "hotspot": {
           "id": "h3",
           "x": 18,
           "y": 62,
           "product_id": 18,
-          "label": "Bàn Trang Điểm Gương LED"
+          "label": "Bàn Trang Điểm Gỗ Kèm Gương"
         }
       },
       {
@@ -340,38 +332,34 @@
     "slug": "san-vuon-outdoor-oasis",
     "products": [
       {
-        "name": "Ghế Xích Đu Trong Nhà Rattan Swing Chair Boho",
+        "name": "Ghế Xích Đu Ngoài Trời Mây Nhựa PE",
         "hotspot": {
           "id": "h1",
           "x": 45,
           "y": 68,
           "product_id": 27,
-          "label": "Ghế Xích Đu Rattan Swing Boho"
+          "label": "Ghế Xích Đu Ngoài Trời Mây Nhựa PE"
         }
       },
       {
-        "name": "Ghế Thư Giãn Lounge Chair Eames Style",
+        "name": "Ghế Ngoài Trời Gỗ Teak Thư Giãn",
         "hotspot": {
           "id": "h2",
           "x": 70,
           "y": 72,
-          "product_id": 3,
-          "label": "Ghế Thư Giãn Lounge Chair"
+          "product_id": 30,
+          "label": "Ghế Ngoài Trời Gỗ Teak Thư Giãn"
         }
       },
       {
-        "name": "Bàn Cà Phê Gỗ Tái Chế Reclaimed Wood Coffee Table",
+        "name": "Bàn Trà Ban Công Gỗ Teak Xếp Gọn",
         "hotspot": {
           "id": "h3",
           "x": 30,
           "y": 75,
-          "product_id": 21,
-          "label": "Bàn Trà Gỗ Tái Chế Outdoor"
+          "product_id": 29,
+          "label": "Bàn Trà Ban Công Gỗ Teak Xếp Gọn"
         }
-      },
-      {
-        "name": "Sofa Đơn Accent Chair Bọc Nhung Blush Pink",
-        "hotspot": null
       }
     ]
   }

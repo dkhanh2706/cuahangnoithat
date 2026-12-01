@@ -9,9 +9,7 @@
     "dimensions": "D260 x R160 x C82 cm",
     "stock_quantity": 12,
     "images": [
-      "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1759722665610-e13e59aa117b?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
@@ -21,15 +19,15 @@
     "price": 6800000,
     "material": "Đá cẩm thạch",
     "color": "Nâu gỗ",
-    "dimensions": "Bàn lớn Ø80 x C45cm, Bàn nhỏ Ø55 x C40cm",
+    "dimensions": "Bàn lớn đường kính 80 x C45cm, Bàn nhỏ đường kính 55 x C40cm",
     "stock_quantity": 18,
     "images": [
-      "https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1532372320572-cda25653a26d?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1692262089751-7e26b69ad8d1?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1652452083348-5c9611f8ada5?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
-    "name": "Ghế Thư Giãn Lounge Chair Eames Style",
+    "name": "Ghế Thư Giãn Da Kèm Đôn",
     "category": "ghe",
     "description": "Biểu tượng của sự sang trọng và tiện nghi thư giãn. Độ nghiêng 15 độ ôm trọn lưng, đệm bọc da bò tự nhiên êm ái cùng đôn kê chân mang lại phút giây nghỉ ngơi tuyệt đối.",
     "price": 14200000,
@@ -38,8 +36,8 @@
     "dimensions": "D85 x R85 x C82 cm",
     "stock_quantity": 8,
     "images": [
-      "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1580481077194-e350c3d97371?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1774927475366-7c4d31588d98?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1716762260024-bc2238f971ea?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
@@ -52,8 +50,8 @@
     "dimensions": "D215 x R185 x C75 cm (Đệm 1m8 x 2m)",
     "stock_quantity": 10,
     "images": [
-      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1688384452844-8364c3e2fc28?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1688383454669-9f5cc5991778?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
@@ -66,22 +64,21 @@
     "dimensions": "D160 - 210 x R90 x C75 cm (4-8 người)",
     "stock_quantity": 14,
     "images": [
-      "https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1577140917170-285929fb55b7?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1758977404039-6e834be8eca8?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1758977403865-f79e156415b3?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
-    "name": "Bộ 4 Ghế Ăn Bọc Đệm Elbow Hans Wegner",
+    "name": "Bộ 4 Ghế Ăn Tựa Cong Bọc Đệm",
     "category": "ghe",
-    "description": "Ghế ăn kinh điển thiết kế bởi Hans Wegner. Lưng tựa uốn cong nâng đỡ cột sống hoàn hảo, đệm mút bọc da mềm chống bám bẩn dễ lau chùi sau bữa ăn.",
+    "description": "Ghế ăn gỗ tự nhiên dáng gọn. Lưng tựa uốn cong nâng đỡ cột sống hoàn hảo, đệm mút bọc da mềm chống bám bẩn dễ lau chùi sau bữa ăn.",
     "price": 5200000,
     "material": "Gỗ tự nhiên",
-    "color": "Đen mun",
+    "color": "Nâu gỗ",
     "dimensions": "D54 x R47 x C75 cm",
     "stock_quantity": 25,
     "images": [
-      "https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1581539250439-c96689b516dd?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1774294067819-91abcd349372?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
@@ -94,8 +91,7 @@
     "dimensions": "D200 x R40 x C45 cm",
     "stock_quantity": 9,
     "images": [
-      "https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1730131434819-084da0348b25?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
@@ -108,8 +104,8 @@
     "dimensions": "D140 x R70 x C75 cm",
     "stock_quantity": 15,
     "images": [
-      "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1611269154421-4e27233ac5c7?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1784012980517-005c26585344?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
@@ -117,13 +113,13 @@
     "category": "sofa",
     "description": "Điểm nhấn quý phái với gam màu xanh rêu thanh lịch. Lớp vải nhung tuyết mềm mịn chống bám bụi và đệm lò xo độc lập đàn hồi cao.",
     "price": 11200000,
-    "material": "Vải linen",
+    "material": "Vải nhung",
     "color": "Xanh rêu",
     "dimensions": "D180 x R88 x C80 cm",
     "stock_quantity": 7,
     "images": [
-      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1623353283172-2518d7e6f5ab?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
@@ -131,13 +127,13 @@
     "category": "giuong",
     "description": "Tựa đầu giường uốn lượn tựa như đám mây bồng bềnh, bọc vải nỉ xám kháng khuẩn. Khung thép hộp sơn tĩnh điện kết hợp nan gỗ cong chịu lực đến 500kg.",
     "price": 17800000,
-    "material": "Vải linen",
+    "material": "Vải nỉ",
     "color": "Xám tro",
     "dimensions": "D220 x R195 x C95 cm (Đệm 1m8 x 2m)",
     "stock_quantity": 5,
     "images": [
-      "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1582582621959-48d27397dc69?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1588046130717-0eb0c9a3ba15?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
@@ -150,8 +146,8 @@
     "dimensions": "D220 x R60 x C240 cm",
     "stock_quantity": 3,
     "images": [
-      "https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1558997519-83ea9252def8?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1662454419622-a41092ecd245?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1672137233327-37b0c1049e77?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
@@ -161,11 +157,11 @@
     "price": 3600000,
     "material": "Kim loại",
     "color": "Vàng cát",
-    "dimensions": "Cao 185 cm, Vươn rộng 90 cm, Đế Ø35 cm",
+    "dimensions": "Cao 185 cm, Vươn rộng 90 cm, Đế đường kính 35 cm",
     "stock_quantity": 22,
     "images": [
-      "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1606425288528-4cebbfc69de7?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1718049720099-a035f05e539a?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
@@ -178,78 +174,76 @@
     "dimensions": "D45 x R40 x C50 cm",
     "stock_quantity": 16,
     "images": [
-      "https://images.unsplash.com/photo-1532372320572-cda25653a26d?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1652155205433-52179159a15e?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1771287490579-afd6e8d3c09a?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
-    "name": "Ghế Làm Việc Công Thái Học Herman Leather Office Chair",
+    "name": "Ghế Công Thái Học Bọc Da",
     "category": "ghe",
     "description": "Trợ thủ đắc lực cho người làm việc nhiều giờ liền. Đệm đỡ thắt lưng điều chỉnh đa điểm, tay vịn 3D và piston thủy lực chuẩn cấp 4 chịu tải cao.",
     "price": 8900000,
     "material": "Da thật",
-    "color": "Đen mun",
+    "color": "Nâu gỗ",
     "dimensions": "D65 x R65 x C110-120 cm",
     "stock_quantity": 11,
     "images": [
-      "https://images.unsplash.com/photo-1580481077194-e350c3d97371?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1505797149-43b0069ec26b?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1612372606404-0ab33e7187ee?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
-    "name": "Kệ Sách Cây Khung Thép 5 Tầng Bookshelf Minimal",
+    "name": "Kệ Sách Khung Thép Gỗ Sồi",
     "category": "tu-ke",
-    "description": "Khung thép hộp sơn sần tĩnh điện kết hợp đợt gỗ sồi cao cấp. Thiết kế thanh mảnh thoáng đãng, phân chia các tầng hợp lý để bày biện sách và decor.",
+    "description": "Kệ sách khung thép sơn tĩnh điện đen kết hợp lưng và đợt gỗ, gắn tường tiết kiệm diện tích, bày sách và đồ trang trí.",
     "price": 4900000,
     "material": "Kim loại",
-    "color": "Trắng kem",
-    "dimensions": "D80 x R32 x C180 cm",
+    "color": "Đen mun",
+    "dimensions": "D60 x R20 x C80 cm",
     "stock_quantity": 0,
     "images": [
-      "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1766047125688-49929e2fb131?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1766047125625-7d271a7238e9?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
-    "name": "Đèn Thả Bàn Ăn 3 Bóng Nghệ Thuật Trio Pendant",
+    "name": "Đèn Thả Bàn Ăn Chao Kim Loại",
     "category": "den",
-    "description": "Bộ 3 đèn thả chao gốm trắng mờ vân mây kết hợp chi tiết gỗ sồi ấm áp, tạo dải ánh sáng vàng ấm nhẹ nhàng tập trung trực tiếp lên mâm cơm gia đình.",
+    "description": "Đèn thả chao kim loại đen cho ánh sáng vàng ấm tập trung xuống bàn ăn, dễ phối với bàn gỗ.",
     "price": 3200000,
-    "material": "Đá cẩm thạch",
-    "color": "Trắng kem",
-    "dimensions": "Dài thanh treo 100cm, Chụp đèn Ø20cm",
+    "material": "Kim loại",
+    "color": "Đen mun",
+    "dimensions": "Chụp đèn đường kính 30 cm, dây treo điều chỉnh",
     "stock_quantity": 13,
     "images": [
-      "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1585128903994-9788298932a6?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
-    "name": "Sofa Đơn Accent Chair Bọc Nhung Blush Pink",
+    "name": "Ghế Bành Tân Cổ Điển Chần Nút",
     "category": "ghe",
-    "description": "Ghế accent nhung mềm mịn phong cách tân cổ điển với chân gỗ óc chó vát cạnh tinh xảo. Điểm nhấn thanh lịch cho góc đọc sách hay góc phòng khách.",
-    "price": 6900000,
-    "material": "Vải linen",
-    "color": "Xám tro",
-    "dimensions": "D80 x R78 x C90 cm",
-    "stock_quantity": 9,
+    "description": "Ghế bành tân cổ điển bọc nhung nâu chần nút thủ công, khung và chân gỗ chạm khắc. Tựa cao ôm lưng, hợp góc đọc sách trong phòng khách cổ điển.",
+    "price": 7900000,
+    "material": "Vải nhung",
+    "color": "Nâu gỗ",
+    "dimensions": "D85 x R80 x C100 cm",
+    "stock_quantity": 6,
     "images": [
-      "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1601366533287-5ee4c763ae4e?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1575806980151-1078f5578718?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
-    "name": "Bàn Trang Điểm Gỗ Sồi Gương LED Vanity Table",
+    "name": "Bàn Trang Điểm Gỗ Kèm Gương",
     "category": "ban",
-    "description": "Bàn phấn gỗ sồi tự nhiên tích hợp gương viền đèn LED cảm ứng 3 chế độ sáng ấm/trung/lạnh. Ngăn kéo sâu chứa mỹ phẩm, mặt bàn phủ kính cường lực chống xước.",
+    "description": "Bàn trang điểm gỗ dáng thanh mảnh đi cùng gương treo chữ nhật, mặt bàn đủ đặt mỹ phẩm và đèn nhỏ.",
     "price": 8400000,
     "material": "Gỗ tự nhiên",
     "color": "Nâu gỗ",
     "dimensions": "D100 x R45 x C140 cm (kể cả gương)",
     "stock_quantity": 8,
     "images": [
-      "https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1529031748770-4b25f079ee22?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
@@ -262,8 +256,8 @@
     "dimensions": "D80 x R22 x C8 cm (mỗi tầng)",
     "stock_quantity": 30,
     "images": [
-      "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1592178036823-ccb0e0e67562?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1588111948296-83a8e036e004?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
@@ -276,50 +270,50 @@
     "dimensions": "D230 x R95 x C85 cm",
     "stock_quantity": 4,
     "images": [
-      "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1691480152351-4b3f2c89ccff?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1784675582465-3f7d3685dcb7?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
-    "name": "Bàn Cà Phê Gỗ Tái Chế Reclaimed Wood Coffee Table",
+    "name": "Bàn Trà Tân Cổ Điển Mặt Đá Chân Mạ Vàng",
     "category": "ban",
-    "description": "Bàn cà phê làm từ gỗ tái chế 100% thân thiện môi trường, vân gỗ độc đáo không trùng lặp. Chân thép lắp ghép kiểu công nghiệp, mặt bàn phủ dầu thực vật tự nhiên.",
-    "price": 4500000,
+    "description": "Bộ đôi bàn trà tròn lồng nhau mặt đá trắng, khung kim loại mạ vàng. Xếp gọn hoặc tách rời tùy không gian tiếp khách.",
+    "price": 8200000,
+    "material": "Đá cẩm thạch",
+    "color": "Trắng kem",
+    "dimensions": "Bàn lớn đường kính 75 x C48 cm, Bàn nhỏ đường kính 55 x C40 cm",
+    "stock_quantity": 10,
+    "images": [
+      "https://images.unsplash.com/photo-1643558544531-bff73bbffc28?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1649011327045-624a1bd2c3e7?auto=format&fit=crop&w=1000&q=80"
+    ]
+  },
+  {
+    "name": "Bàn Đảo Bếp Di Động Gỗ Sồi",
+    "category": "ban",
+    "description": "Đảo bếp rời khung gỗ có kệ và ngăn kéo, dùng làm bàn sơ chế hoặc quầy ăn nhẹ. Giao nguyên chiếc, không cần thi công theo căn bếp.",
+    "price": 6500000,
     "material": "Gỗ tự nhiên",
     "color": "Nâu gỗ",
-    "dimensions": "D120 x R60 x C42 cm",
-    "stock_quantity": 12,
+    "dimensions": "D120 x R60 x C90 cm",
+    "stock_quantity": 8,
     "images": [
-      "https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1532372320572-cda25653a26d?auto=format&fit=crop&w=1000&q=80"
-    ]
-  },
-  {
-    "name": "Tủ Bếp Trên Dưới Hiện Đại Kitchen Cabinet Set",
-    "category": "tu-ke",
-    "description": "Bộ tủ bếp đóng theo yêu cầu phủ Acrylic bóng cao cấp chống ẩm, chống trầy xước. Bản lề Blum Thụy Sĩ đóng mở êm ái 100.000 lần, ray hộc Tandem chống bị kéo tuột.",
-    "price": 22000000,
-    "material": "Gỗ tự nhiên",
-    "color": "Trắng kem",
-    "dimensions": "D300 x R60 x C220 cm (trên + dưới)",
-    "stock_quantity": 6,
-    "images": [
-      "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1565183997392-2f6f122e5912?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1668365211003-732c0273a174?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1631939889878-65c156255241?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
     "name": "Ghế Bar Cao Chân Gỗ Bọc Da PU Counter Stool",
     "category": "ghe",
-    "description": "Ghế bar bọc da PU cao cấp chống thấm nước dễ vệ sinh, chân gỗ sồi tự nhiên bền bỉ. Piston khí điều chỉnh chiều cao linh hoạt phù hợp quầy bếp hoặc bàn bar.",
+    "description": "Ghế bar bọc da PU dễ vệ sinh, chân gỗ bền chắc, hợp quầy bếp hoặc bàn bar.",
     "price": 1850000,
-    "material": "Da thật",
-    "color": "Đen mun",
-    "dimensions": "D40 x R40 x C65-75 cm (điều chỉnh)",
+    "material": "Da PU",
+    "color": "Nâu gỗ",
+    "dimensions": "D42 x R42 x C75 cm",
     "stock_quantity": 20,
     "images": [
-      "https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1581539250439-c96689b516dd?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1782898623036-203c18390257?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1639690326854-5a0d86eec2ab?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
@@ -327,13 +321,13 @@
     "category": "den",
     "description": "Đèn ngủ thân gốm Nhật Bản thủ công với chụp vải lanh tự nhiên tạo ánh sáng ấm dịu. Dây nguồn kết cấu bện vải 1.5m có công tắc inline tiện lợi.",
     "price": 1250000,
-    "material": "Đá cẩm thạch",
+    "material": "Gốm",
     "color": "Xám tro",
-    "dimensions": "Đế Ø16cm, Cao 38cm",
+    "dimensions": "Đế đường kính 16cm, Cao 38cm",
     "stock_quantity": 28,
     "images": [
-      "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1667312939978-64cf31718a6e?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1580130281320-0ef0754f2bf7?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
@@ -346,36 +340,35 @@
     "dimensions": "D140 x R70 x C72-120 cm (điều chỉnh)",
     "stock_quantity": 10,
     "images": [
-      "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1622126755582-16754165dce8?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1622126647566-f0c834e4b78e?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
-    "name": "Tủ Giày Cửa Gỗ Kết Hợp Gương Full-Length Shoe Cabinet",
+    "name": "Tủ Giày Cánh Kín Lối Vào",
     "category": "tu-ke",
-    "description": "Tủ giày đa năng kết hợp gương soi toàn thân cánh cửa, chứa được 24 đôi giày. Thiết kế mảnh gọn tiết kiệm không gian lối vào, tấm gương mạ bạc HD không méo hình.",
+    "description": "Tủ giày cánh kín dáng mảnh cho lối vào, giữ giày dép gọn gàng, mặt tủ bày đồ trang trí.",
     "price": 5800000,
     "material": "Gỗ tự nhiên",
     "color": "Trắng kem",
-    "dimensions": "D100 x R35 x C180 cm",
+    "dimensions": "D100 x R35 x C100 cm",
     "stock_quantity": 11,
     "images": [
-      "https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1558997519-83ea9252def8?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1786886382297-b3d20435bc20?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1683181181300-44c0c991a2cf?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
-    "name": "Ghế Xích Đu Trong Nhà Rattan Swing Chair Boho",
+    "name": "Ghế Xích Đu Ngoài Trời Mây Nhựa PE",
     "category": "ghe",
-    "description": "Ghế xích đu mây tự nhiên phong cách Boho đan tay tỉ mỉ, đệm ngồi bông polyester dày 8cm kèm gối lưng. Dây treo tải 150kg, phù hợp góc phòng khách hoặc ban công rộng.",
-    "price": 3900000,
-    "material": "Gỗ tự nhiên",
+    "description": "Ghế xích đu dáng tổ chim đan mây nhựa PE trên khung thép sơn tĩnh điện, kèm đệm ngồi. Dùng cho ban công hoặc sân vườn.",
+    "price": 4500000,
+    "material": "Mây nhựa",
     "color": "Vàng cát",
-    "dimensions": "Ø90 x Cao 190 cm (kể cả thanh treo)",
+    "dimensions": "Đường kính 105 x Cao 195 cm (kể cả khung treo)",
     "stock_quantity": 7,
     "images": [
-      "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1590361232060-61b9a025a068?auto=format&fit=crop&w=1000&q=80"
     ]
   },
   {
@@ -388,8 +381,50 @@
     "dimensions": "Tuỳ chọn cấu hình, mỗi module D90 x R90 cm",
     "stock_quantity": 5,
     "images": [
-      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1651764126724-5af9b63ec825?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1649185885618-4bda573fc4b4?auto=format&fit=crop&w=1000&q=80"
+    ]
+  },
+  {
+    "name": "Bàn Trà Ban Công Gỗ Teak Xếp Gọn",
+    "category": "ban",
+    "description": "Bàn nhỏ gỗ teak chân xếp, gấp gọn khi không dùng. Phù hợp uống cà phê ngoài ban công hoặc sân vườn.",
+    "price": 1900000,
+    "material": "Gỗ tự nhiên",
+    "color": "Nâu gỗ",
+    "dimensions": "D60 x R60 x C70 cm",
+    "stock_quantity": 15,
+    "images": [
+      "https://images.unsplash.com/photo-1773916755745-e7cb058fc402?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1775972342629-f074b62f1795?auto=format&fit=crop&w=1000&q=80"
+    ]
+  },
+  {
+    "name": "Ghế Ngoài Trời Gỗ Teak Thư Giãn",
+    "category": "ghe",
+    "description": "Ghế đạo diễn khung gỗ teak xếp gọn, mặt ngồi và tựa lưng bằng vải dày. Nhẹ, dễ mang ra ban công hay sân vườn.",
+    "price": 3800000,
+    "material": "Gỗ tự nhiên",
+    "color": "Nâu gỗ",
+    "dimensions": "D58 x R52 x C88 cm",
+    "stock_quantity": 12,
+    "images": [
+      "https://images.unsplash.com/photo-1621939938486-7a21d605c2d9?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1752688447340-630e07000672?auto=format&fit=crop&w=1000&q=80"
+    ]
+  },
+  {
+    "name": "Tủ Ngăn Kéo Gỗ Tần Bì 5 Tầng",
+    "category": "tu-ke",
+    "description": "Tủ ngăn kéo gỗ tần bì lưu trữ quần áo gấp và đồ cá nhân, ray trượt êm, mặt tủ đặt được đèn và đồ trang trí.",
+    "price": 5600000,
+    "material": "Gỗ tự nhiên",
+    "color": "Nâu gỗ",
+    "dimensions": "D80 x R45 x C110 cm",
+    "stock_quantity": 9,
+    "images": [
+      "https://images.unsplash.com/photo-1721742117113-81c88a5e4384?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1603112089080-3ef8f7bb9dcf?auto=format&fit=crop&w=1000&q=80"
     ]
   }
 ]

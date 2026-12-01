@@ -20,7 +20,7 @@ class ShopApiTests(unittest.TestCase):
         self.engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
         Base.metadata.create_all(self.engine)
         self.db = sessionmaker(bind=self.engine)()
-        self.admin = User(full_name="Admin", email="adminhdk@gmail.com", password_hash="x", role="ADMIN", status=True)
+        self.admin = User(full_name="Admin", email="admin@gmail.com", password_hash="x", role="ADMIN", status=True)
         self.alice = User(full_name="Alice", email="alice@example.com", password_hash="x", role="CUSTOMER", status=True)
         self.bob = User(full_name="Bob", email="bob@example.com", password_hash="x", role="CUSTOMER", status=True)
         self.sofa = Product(name="Sofa", price=Decimal("3000000"), stock_quantity=10, status=True)

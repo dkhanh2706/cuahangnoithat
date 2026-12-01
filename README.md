@@ -4,6 +4,67 @@ CHNT là website giới thiệu, lựa chọn và đặt mua nội thất, kết
 
 Khách hàng có thể tìm sản phẩm, khám phá bộ sưu tập, thêm giỏ hàng, đặt hàng thanh toán khi nhận hàng (COD), theo dõi đơn và đánh giá sản phẩm. Quản trị viên xử lý đơn và trả lời tư vấn trực tiếp. Khi không có quản trị viên online, trợ lý tự động gợi ý từ danh mục sản phẩm thật.
 
+## Chạy bằng Docker (cách dễ nhất)
+
+Chỉ cần cài [Docker Desktop](https://www.docker.com/products/docker-desktop/) và mở nó lên. Tại thư mục dự án:
+
+```powershell
+docker compose up --build -d
+```
+
+Mở <http://localhost:8080>. Quản trị: `admin@gmail.com` / `1234567890`. Lần đầu cần mạng và chờ vài phút để tải về.
+
+| Việc cần làm | Lệnh |
+| --- | --- |
+| Dừng (giữ dữ liệu) | `docker compose down` |
+| Cập nhật sau `git pull` | `docker compose up --build -d` |
+| Xem lỗi backend | `docker compose logs backend` |
+| Xóa sạch dữ liệu để làm lại | `docker compose down -v` |
+
+Muốn đổi cấu hình thì tạo file `.env` cạnh `docker-compose.yml`:
+
+```dotenv
+ADMIN_PASSWORD=mat-khau-moi
+WEB_PORT=8080
+# Cho thiết bị cùng Wi-Fi truy cập qua http://<IP máy bạn>:8080
+WEB_BIND=0.0.0.0
+```
+
+Chỉ đặt `WEB_BIND=0.0.0.0` sau khi đã đổi mật khẩu admin và đang ở Wi-Fi tin cậy. Database trong Docker là database riêng, khởi tạo mới từ danh mục sản phẩm; không chứa dữ liệu PostgreSQL đang có trên máy. `POSTGRES_PASSWORD` chỉ có tác dụng khi tạo database lần đầu.
+
+## Cài nhanh sau khi clone (Windows)
+
+Cài sẵn 4 phần mềm:
+
+| Phần mềm | Phiên bản | Ghi chú |
+| --- | --- | --- |
+| [Git](https://git-scm.com/download/win) | bản mới | Để clone dự án. |
+| [Python](https://www.python.org/downloads/) | 3.11 trở lên | Tích **Add python.exe to PATH** khi cài. |
+| [Node.js](https://nodejs.org/) | 22.12 trở lên (LTS) | Có sẵn `npm`. |
+| [PostgreSQL](https://www.postgresql.org/download/windows/) | bản mới | Nhớ mật khẩu user `postgres`, giữ cổng `5432`. |
+
+Mở PowerShell tại thư mục dự án, cài đặt (lần đầu và sau mỗi lần `git pull`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
+
+Script tạo môi trường Python, cài thư viện, tạo `backend/.env` (hỏi mật khẩu PostgreSQL), tạo database `chnt` và nạp sản phẩm. Sau đó chạy dự án:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start.ps1
+```
+
+Mở <http://localhost:5175>. Đăng nhập quản trị bằng `admin@gmail.com` / `1234567890` (tài khoản demo). Nếu trước đó đã đăng nhập, hãy đăng xuất rồi đăng nhập lại.
+
+### Cho người khác cùng Wi-Fi vào xem
+
+1. Tạo file `frontend/.env.local` có một dòng `VITE_LAN=true` (xóa dòng đó để tắt).
+2. Chạy `start.ps1`. Cửa sổ frontend in địa chỉ ở dòng **Network**, ví dụ `http://192.168.1.10:5175`; gửi địa chỉ này cho người cùng Wi-Fi.
+3. Nếu Windows hỏi quyền mạng cho Node.js thì cho phép.
+
+Chỉ bật trên Wi-Fi tin cậy: ai vào được trang đều có thể thử tài khoản admin demo. Nên đổi `ADMIN_PASSWORD` trong `backend/.env` trước khi chia sẻ.
+
 ## Mục lục
 
 - [1. Chức năng](#1-chức-năng)
@@ -259,7 +320,7 @@ npm run dev
 
 Mở <http://localhost:5175>. Giữ cả hai terminal backend và frontend hoạt động trong lúc sử dụng.
 
-Frontend mặc định gọi API tại `http://127.0.0.1:8000`. Nếu cần thay địa chỉ, tạo `frontend/.env`:
+Khi chạy `npm run dev`, frontend gọi API qua chính địa chỉ web và Vite chuyển tiếp tới `http://127.0.0.1:8000`. Bản build chạy riêng backend thì phải đặt địa chỉ API trong `frontend/.env`:
 
 ```dotenv
 VITE_API_URL=http://127.0.0.1:8000
@@ -324,6 +385,13 @@ Nếu cần thêm catalog vào database đã có các danh mục tương ứng:
 ..\.venv\Scripts\python.exe -B -m database.migrate_store_features
 ```
 
+Nếu database đã có catalog cũ, dùng lệnh sau (đổi tên, cập nhật ảnh, ẩn sản phẩm ngừng bán, thêm sản phẩm mới và đồng bộ bộ sưu tập; giữ nguyên ID, giá, tồn kho). Chạy thử với `--dry-run` trước:
+
+```powershell
+..\.venv\Scripts\python.exe -B -m database.update_catalog --dry-run
+..\.venv\Scripts\python.exe -B -m database.update_catalog
+```
+
 `--dry-run` rollback thay đổi dữ liệu để xem trước; sequence ID của PostgreSQL vẫn có thể tăng. Các migration riêng lẻ không thay thế bộ cài cho database trống.
 
 ## 8. Tài khoản và phân quyền
@@ -332,7 +400,7 @@ Nếu cần thêm catalog vào database đã có các danh mục tương ứng:
 
 | Thông tin       | Giá trị                       |
 | --------------- | ----------------------------- |
-| Email           | `adminhdk@gmail.com`          |
+| Email           | `admin@gmail.com`             |
 | Mật khẩu        | `1234567890`                  |
 | Vai trò         | `ADMIN`                       |
 | Trang đăng nhập | <http://localhost:5175/login> |

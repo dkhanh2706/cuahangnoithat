@@ -24,7 +24,7 @@ CORS_ORIGINS = [
 ]
 
 # Tài khoản quản trị viên duy nhất của hệ thống (đổi trong .env nếu cần).
-ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "adminhdk@gmail.com").strip().lower()
+ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@gmail.com").strip().lower()
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "1234567890")
 
 # Địa chỉ giao diện web, dùng để tạo liên kết đặt lại mật khẩu trong email.
@@ -41,5 +41,5 @@ SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
 SMTP_FROM = os.getenv("SMTP_FROM", "").strip() or SMTP_USER
 SMTP_USE_SSL = os.getenv("SMTP_USE_SSL", "false").strip().lower() == "true"
 
-# Email nhận thông báo khi có đơn hàng mới (mặc định là email admin).
-ADMIN_NOTIFY_EMAIL = os.getenv("ADMIN_NOTIFY_EMAIL", "").strip() or ADMIN_EMAIL
+# Email nhận thông báo khi có đơn hàng mới (mặc định là SMTP_USER, rồi tới email admin).
+ADMIN_NOTIFY_EMAIL = os.getenv("ADMIN_NOTIFY_EMAIL", "").strip() or SMTP_USER or ADMIN_EMAIL

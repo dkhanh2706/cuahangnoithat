@@ -18,6 +18,14 @@ def ensure_single_admin():
     """
     try:
         with SessionLocal() as db:
+            # Đổi email mặc định: đổi tên tài khoản admin cũ thay vì để lại một tài khoản thừa.
+            if not db.query(User).filter(User.email == ADMIN_EMAIL).first():
+                previous = db.query(User).filter(User.role == "ADMIN").order_by(User.id).first()
+                if previous:
+                    logger.warning(f"Đã đổi email quản trị viên {previous.email} thành {ADMIN_EMAIL}.")
+                    previous.email = ADMIN_EMAIL
+                    db.flush()
+
             # 1. Hạ quyền tất cả tài khoản admin khác nếu có
             other_admins = db.query(User).filter(
                 User.email != ADMIN_EMAIL,

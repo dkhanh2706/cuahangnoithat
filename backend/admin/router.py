@@ -9,7 +9,8 @@ from sqlalchemy.orm import Session
 from database.database import get_db
 from models.user import User
 from utils.security import hash_password
-from admin.dependencies import require_super_admin, ADMIN_EMAIL
+from admin.dependencies import require_super_admin
+from config import ADMIN_EMAIL
 from admin.schemas import (
     AdminUserCreate,
     AdminUserUpdate,

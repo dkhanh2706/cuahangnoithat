@@ -21,7 +21,7 @@ class PasswordFlowTests(unittest.TestCase):
         self.db = sessionmaker(bind=self.engine)()
         self.user = User(full_name="Khách thử", email="khach@example.com", role="CUSTOMER", status=True,
                          password_hash=hash_password("matkhau-cu"))
-        self.admin = User(full_name="Admin", email="adminhdk@gmail.com", role="ADMIN", status=True,
+        self.admin = User(full_name="Admin", email="admin@gmail.com", role="ADMIN", status=True,
                           password_hash=hash_password("admin-pass"))
         self.db.add_all([self.user, self.admin])
         self.db.commit()
@@ -83,7 +83,7 @@ class PasswordFlowTests(unittest.TestCase):
         self.db.commit()
         with patch.object(auth, "send_password_reset_email") as send:
             self.forgot("khach@example.com")
-            self.forgot("adminhdk@gmail.com")
+            self.forgot("admin@gmail.com")
         send.assert_not_called()
 
     def test_forgot_has_cooldown_per_email(self):
