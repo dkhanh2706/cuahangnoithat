@@ -1,0 +1,15 @@
+.pay-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:1000}
+.pay-box{position:relative;background:#fff;border-radius:14px;padding:24px;width:min(100%,420px);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.pay-box h2{display:flex;align-items:center;gap:8px;margin:0;font-size:1.1rem;overflow-wrap:anywhere}
+.pay-badge{margin:0;font-size:.72rem;font-weight:700;color:#8a5a00;background:#fff4d6;padding:4px 8px;border-radius:6px;align-self:flex-start}
+.pay-amount{font-size:1.6rem;color:#1e3428}
+.pay-box label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;flex:1}
+.pay-box input{padding:10px;border:1px solid #cfd6d2;border-radius:8px;font-size:1rem}
+.pay-row{display:flex;gap:12px}
+.pay-qr{display:grid;place-items:center;padding:16px;border:2px dashed #cfd6d2;border-radius:10px}
+.pay-box small{color:#5c6b63}
+.pay-error{margin:0;color:#b3261e;font-size:.9rem}
+.pay-submit{padding:12px;border:0;border-radius:8px;background:#1e3428;color:#fff;font-weight:700;cursor:pointer}
+.pay-submit:disabled{opacity:.5;cursor:not-allowed}
+.pay-later{background:none;border:0;color:#5c6b63;text-decoration:underline;cursor:pointer}
+.pay-close{position:absolute;top:10px;right:10px;background:none;border:0;cursor:pointer}

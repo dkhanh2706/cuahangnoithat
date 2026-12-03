@@ -15,7 +15,7 @@ TRANSITIONS = {"PENDING": {"CONFIRMED", "CANCELLED"}, "CONFIRMED": {"SHIPPING", 
 
 def serialize(order, items=None):
     result = {"id": order.id, "code": order.code, "status": order.status,
-        "payment_status": order.payment_status, "total": order.total, "created_at": order.created_at,
+        "payment_status": order.payment_status, "payment_method": order.payment_method, "total": order.total, "created_at": order.created_at,
         "receiver_name": order.receiver_name, "receiver_phone": order.receiver_phone,
         "shipping_address": order.shipping_address, "user_id": order.user_id,
         "is_demo": order.code.startswith("DEMO-")}
@@ -68,6 +68,8 @@ def update_status(order_id: int, data: StatusInput, db: Session = Depends(get_db
             return serialize(order)
         if data.status not in TRANSITIONS.get(order.status, set()):
             raise HTTPException(409, "Trạng thái đơn đã thay đổi hoặc bước xử lý không hợp lệ. Vui lòng tải lại.")
+        if data.status == "CONFIRMED" and order.payment_method != "COD" and order.payment_status != "SUCCESS":
+            raise HTTPException(409, "Khách chưa thanh toán online cho đơn này.")
         if data.status == "CANCELLED" and not order.code.startswith("DEMO-"):
             quantities = {}
             for item in db.query(OrderItem).filter_by(order_id=order.id).all():

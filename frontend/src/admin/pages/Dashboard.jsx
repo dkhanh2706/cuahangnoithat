@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Banknote, ShoppingBag, Clock, UserPlus, AlertTriangle, RefreshCw, Trophy } from "lucide-react";
+import { Banknote, ShoppingBag, Clock, UserPlus, AlertTriangle, RefreshCw, Trophy, Download, PieChart } from "lucide-react";
 import adminService from "../services/adminService";
 import "../styles/Dashboard.css";
 
-const RANGES = [7, 30, 90];
+const RANGES = [7, 30, 90, 365];
 
 const STATUS_LABELS = {
-  PENDING: { label: "Chờ xác nhận", color: "#f59e0b" },
-  CONFIRMED: { label: "Đã xác nhận", color: "#38bdf8" },
-  SHIPPING: { label: "Đang giao", color: "#a855f7" },
-  COMPLETED: { label: "Hoàn tất", color: "#10b981" },
-  CANCELLED: { label: "Đã hủy", color: "#f43f5e" },
+  PENDING: { label: "Chờ xác nhận", color: "#d97706" },
+  CONFIRMED: { label: "Đã xác nhận", color: "#0ea5e9" },
+  SHIPPING: { label: "Đang giao", color: "#8b5cf6" },
+  COMPLETED: { label: "Hoàn tất", color: "#059669" },
+  CANCELLED: { label: "Đã hủy", color: "#e11d48" },
 };
 
 const money = (value) => `${Math.round(value || 0).toLocaleString("vi-VN")}₫`;
@@ -96,6 +96,7 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -121,6 +122,16 @@ function Dashboard() {
     setLoading(true);
     setReload((n) => n + 1);
   };
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      await adminService.exportDashboard(days);
+    } catch {
+      setError("Không thể xuất báo cáo. Vui lòng thử lại.");
+    } finally {
+      setExporting(false);
+    }
+  };
   const changeRange = (value) => {
     if (value === days) return;
     setLoading(true);
@@ -128,6 +139,10 @@ function Dashboard() {
   };
 
   const totalOrders = data ? Object.values(data.orders_by_status).reduce((a, b) => a + b, 0) : 0;
+  const growth = data && data.totals.revenue_previous > 0
+    ? ((data.totals.revenue_period - data.totals.revenue_previous) / data.totals.revenue_previous) * 100
+    : null;
+  const maxCategory = data ? Math.max(...data.by_category.map((c) => c.revenue), 1) : 1;
   const maxTopQuantity = data ? Math.max(...data.top_products.map((p) => p.quantity), 1) : 1;
 
   return (
@@ -146,6 +161,9 @@ function Dashboard() {
               </button>
             ))}
           </div>
+          <button type="button" className="dash-refresh" onClick={exportCsv} disabled={exporting || !data}>
+            <Download size={15} /> {exporting ? "Đang xuất..." : "Xuất CSV"}
+          </button>
           <button type="button" className="dash-refresh" onClick={refresh} disabled={loading}>
             <RefreshCw size={15} className={loading ? "spin" : ""} /> Làm mới
           </button>
@@ -164,7 +182,10 @@ function Dashboard() {
               <div>
                 <small>Doanh thu {data.days} ngày</small>
                 <strong>{money(data.totals.revenue_period)}</strong>
-                <em>Tổng từ trước tới nay: {money(data.totals.revenue)}</em>
+                <em>
+                  {growth === null ? "Kỳ trước chưa có doanh thu" : `${growth >= 0 ? "▲" : "▼"} ${Math.abs(growth).toFixed(1).replace(".", ",")}% so với kỳ trước`}
+                  {" · "}Tổng: {money(data.totals.revenue)}
+                </em>
               </div>
             </div>
             <div className="dash-stat">
@@ -194,7 +215,7 @@ function Dashboard() {
           </div>
 
           <section className="dash-card">
-            <header><h2>Doanh thu theo ngày</h2></header>
+            <header><h2>Doanh thu theo ngày</h2><small>Sản phẩm bán chạy và danh mục tính theo kỳ đã chọn</small></header>
             <RevenueChart daily={data.daily} />
           </section>
 
@@ -244,6 +265,23 @@ function Dashboard() {
               )}
             </section>
           </div>
+
+          <section className="dash-card">
+            <header><h2><PieChart size={16} /> Doanh thu theo danh mục</h2></header>
+            {data.by_category.length === 0 ? (
+              <p className="dash-empty">Chưa có đơn hoàn tất trong kỳ này.</p>
+            ) : (
+              <ul className="dash-status-list">
+                {data.by_category.map((c) => (
+                  <li key={c.name}>
+                    <span className="dash-status-name" title={c.name}>{c.name}</span>
+                    <span className="dash-status-track"><span style={{ width: `${(c.revenue / maxCategory) * 100}%`, background: "#10b981" }} /></span>
+                    <span className="dash-status-count">{money(c.revenue)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
           <section className="dash-card">
             <header>

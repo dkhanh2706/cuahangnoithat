@@ -19,6 +19,7 @@ class Order(Base):
     payment_status = Column(ENUM("PENDING", "SUCCESS", "FAILED", "REFUNDED",
                                  name="payment_status", create_type=False, validate_strings=True),
                             nullable=False, server_default=text("'PENDING'"))
+    payment_method = Column(String(10), nullable=False, default="COD", server_default="COD")
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
 
 

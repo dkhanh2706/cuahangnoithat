@@ -18,6 +18,7 @@ from routers.order_management import router as order_management_router
 from routers.store_features import router as store_features_router
 from routers.shopping import router as shopping_router
 from routers.admin_dashboard import router as admin_dashboard_router
+from routers.admin_inventory import router as admin_inventory_router
 
 
 app = FastAPI(
@@ -71,6 +72,7 @@ app.include_router(order_management_router)
 app.include_router(store_features_router)
 app.include_router(shopping_router)
 app.include_router(admin_dashboard_router)
+app.include_router(admin_inventory_router)
 
 
 # =========================

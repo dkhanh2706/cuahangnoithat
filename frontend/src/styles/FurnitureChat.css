@@ -70,3 +70,19 @@
   .user-layout .back-to-top-btn { bottom: 82px; right: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .furniture-chat-spin { animation: none; } }
+
+/* Hiệu ứng đang soạn tin và gõ chữ */
+.furniture-chat-typing { display: inline-flex; align-items: center; gap: 5px; padding: 14px 16px; }
+.furniture-chat-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--color-accent); animation: furniture-chat-dot 1.1s ease-in-out infinite; }
+.furniture-chat-typing i:nth-child(2) { animation-delay: .15s; }
+.furniture-chat-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes furniture-chat-dot { 0%, 70%, 100% { transform: translateY(0); opacity: .45; } 35% { transform: translateY(-5px); opacity: 1; } }
+.furniture-chat-caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: text-bottom; background: var(--color-accent); animation: furniture-chat-blink .8s steps(1) infinite; }
+@keyframes furniture-chat-blink { 50% { opacity: 0; } }
+.typing-text { cursor: pointer; }
+.furniture-chat-message { animation: furniture-chat-in .25s ease-out; }
+.furniture-chat-offer { animation: furniture-chat-in .35s ease-out; }
+@keyframes furniture-chat-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .furniture-chat-typing i, .furniture-chat-caret, .furniture-chat-message, .furniture-chat-offer { animation: none; }
+}

@@ -27,15 +27,15 @@ function AdminRoute({ children }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "linear-gradient(135deg, #0f1013 0%, #1a1c22 100%)",
-        color: "#ffffff",
+        background: "#f3f1ec",
+        color: "#111815",
         padding: "24px"
       }}>
         <div style={{
           maxWidth: "480px",
           width: "100%",
-          background: "rgba(255, 255, 255, 0.04)",
-          border: "1px solid rgba(220, 38, 38, 0.3)",
+          background: "#ffffff",
+          border: "1px solid rgba(190, 18, 60, 0.35)",
           borderRadius: "16px",
           padding: "36px 28px",
           textAlign: "center",
@@ -47,7 +47,7 @@ function AdminRoute({ children }) {
             height: "68px",
             borderRadius: "50%",
             background: "rgba(220, 38, 38, 0.15)",
-            color: "#f87171",
+            color: "#be123c",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -56,11 +56,11 @@ function AdminRoute({ children }) {
             <ShieldAlert size={36} />
           </div>
 
-          <h2 style={{ fontSize: "22px", fontWeight: "700", marginBottom: "12px", color: "#fca5a5" }}>
+          <h2 style={{ fontSize: "22px", fontWeight: "700", marginBottom: "12px", color: "#be123c" }}>
             Truy Cập Bị Từ Chối (403)
           </h2>
 
-          <p style={{ fontSize: "14px", color: "#9ca3af", lineHeight: "1.6", marginBottom: "20px" }}>
+          <p style={{ fontSize: "14px", color: "#55605a", lineHeight: "1.6", marginBottom: "20px" }}>
             Trang quản trị chỉ dành riêng cho tài khoản quản trị viên duy nhất của hệ thống.
             <br />
             Tài khoản hiện tại của bạn không có thẩm quyền truy cập.
@@ -76,8 +76,8 @@ function AdminRoute({ children }) {
                 gap: "8px",
                 padding: "12px 20px",
                 borderRadius: "8px",
-                background: "#c59b6c",
-                color: "#0f1013",
+                background: "#946a37",
+                color: "#ffffff",
                 fontWeight: "600",
                 fontSize: "14px",
                 textDecoration: "none",
@@ -96,8 +96,8 @@ function AdminRoute({ children }) {
                 gap: "8px",
                 padding: "12px 20px",
                 borderRadius: "8px",
-                background: "rgba(255, 255, 255, 0.08)",
-                color: "#ffffff",
+                background: "rgba(25, 30, 27, 0.07)",
+                color: "#111815",
                 fontWeight: "500",
                 fontSize: "14px",
                 textDecoration: "none",

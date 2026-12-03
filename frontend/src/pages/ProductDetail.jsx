@@ -1,3 +1,4 @@
+import { imageSrcSet } from "../services/media";
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import {
@@ -110,7 +111,7 @@ function ProductDetail() {
           {/* GALLERY */}
           <div className="detail-gallery">
             <div className="main-image-frame">
-              <img src={selectedImage} alt={product.name} />
+              <img src={selectedImage} srcSet={imageSrcSet(selectedImage)} sizes="(max-width: 900px) 100vw, 50vw" alt={product.name} />
               {product.badge && (
                 <div className="detail-badge-pill">
                   <span>{product.badge}</span>
@@ -126,7 +127,7 @@ function ProductDetail() {
                     className={`thumbnail-btn ${selectedImage === img ? "active" : ""}`}
                     onClick={() => setSelectedImage(img)}
                   >
-                    <img src={img} alt={`Thumbnail ${idx + 1}`} />
+                    <img src={img} srcSet={imageSrcSet(img)} sizes="100px" alt={`Thumbnail ${idx + 1}`} />
                   </button>
                 ))}
               </div>

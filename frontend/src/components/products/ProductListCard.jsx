@@ -1,3 +1,4 @@
+import { imageSrcSet } from "../../services/media";
 import { Star, ShoppingBag, Heart, Check } from "lucide-react";
 
 function ProductListCard({ product, isFav, isJustAdded, onOpen, onToggleWishlist, onAddToCart }) {
@@ -12,7 +13,7 @@ function ProductListCard({ product, isFav, isJustAdded, onOpen, onToggleWishlist
       onClick={() => onOpen(product)}
     >
       <div className="list-card-img-box">
-        <img src={primaryImg} alt={product.name} loading="lazy" />
+        <img src={primaryImg} srcSet={imageSrcSet(primaryImg)} sizes="(max-width: 768px) 50vw, 25vw" alt={product.name} loading="lazy" />
         {product.badge && (
           <div className="card-badge-pill">
             <span>{product.badge}</span>

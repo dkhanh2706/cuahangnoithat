@@ -4,6 +4,7 @@ import { MessageSquare, Package, Star, Trash2 } from "lucide-react";
 import api from "../services/api";
 import { productImageUrl } from "../services/media";
 import ReviewCard from "../components/ReviewCard";
+import PaymentModal from "../components/PaymentModal";
 import "../styles/Reviews.css";
 
 const money = value => Number(value).toLocaleString("vi-VN") + "₫";
@@ -20,7 +21,9 @@ export default function OrderHistory() {
   const [rating, setRating] = useState(5);
   const [content, setContent] = useState("");
   const [sending, setSending] = useState(false);
-  const [notice, setNotice] = useState(location.state?.checkoutSuccess ? "Đặt hàng thành công! Đơn đang chờ xác nhận. Bạn thanh toán khi nhận hàng." : "");
+  const [payOrder, setPayOrder] = useState(null);
+  const successNotice = { paid: "Thanh toán thành công! Đơn đang chờ xác nhận.", unpaid: "Đã tạo đơn. Bạn có thể bấm \"Thanh toán\" bên dưới để hoàn tất." };
+  const [notice, setNotice] = useState(location.state?.checkoutSuccess ? successNotice[location.state.checkoutSuccess] || "Đặt hàng thành công! Đơn đang chờ xác nhận. Bạn thanh toán khi nhận hàng." : "");
   const [revision, setRevision] = useState(0);
   const submitLock = useRef(false);
   const deleteLock = useRef(false);
@@ -82,7 +85,7 @@ export default function OrderHistory() {
       {error && <p role="alert">{error} <button onClick={() => window.location.reload()}>Thử lại</button></p>}
       {!loading && !error && orders.length === 0 && <section className="review-panel order-empty"><Package size={40} /><h2>Bạn chưa có đơn hàng</h2><Link to="/products">Khám phá nội thất</Link></section>}
       {orders.map(order => <article className="review-panel order-card" key={order.id}>
-        <header className="order-card-heading"><div><strong>{order.code}</strong><p>{new Date(order.created_at).toLocaleString("vi-VN")}</p>{order.code.startsWith("DEMO-") && <small>Đơn demo cũ · Không thu tiền thật</small>}<p>{order.receiver_name} · {order.receiver_phone}</p><p>{order.shipping_address}</p></div><span className="order-payment">{statusLabels[order.status]}<br /><small>{order.payment_status === "SUCCESS" ? "Đã thanh toán" : order.status === "CANCELLED" ? "Đã hủy thanh toán" : "COD · Chưa thu tiền"}</small></span></header>
+        <header className="order-card-heading"><div><strong>{order.code}</strong><p>{new Date(order.created_at).toLocaleString("vi-VN")}</p>{order.code.startsWith("DEMO-") && <small>Đơn demo cũ · Không thu tiền thật</small>}<p>{order.receiver_name} · {order.receiver_phone}</p><p>{order.shipping_address}</p></div><span className="order-payment">{statusLabels[order.status]}<br /><small>{order.payment_status === "SUCCESS" ? "Đã thanh toán" : order.status === "CANCELLED" ? "Đã hủy thanh toán" : (order.payment_method === "COD" ? "COD · Chưa thu tiền" : "Chưa thanh toán")}</small>{order.payment_method !== "COD" && order.payment_status === "PENDING" && order.status === "PENDING" && <><br /><button type="button" onClick={() => setPayOrder(order)}>Thanh toán</button></>}</span></header>
         {order.items.map(item => <div className="order-product-block" key={item.id}>
           <div className="order-product-row">
             {item.image_url ? <img src={productImageUrl(item.image_url)} alt={item.product_name} /> : <div className="order-image-placeholder"><Package /></div>}
@@ -100,6 +103,7 @@ export default function OrderHistory() {
         </div>)}
         <footer className="order-total">Tổng thanh toán <strong>{money(order.total)}</strong></footer>
       </article>)}
+      {payOrder && <PaymentModal order={payOrder} onLater={() => setPayOrder(null)} onPaid={() => { setPayOrder(null); setNotice("Thanh toán thành công!"); setRevision(v => v + 1); }} />}
       {loading && <p role="status">Đang tải đơn hàng...</p>}
       {hasMore && <button disabled={loading} onClick={loadMore}>Xem thêm đơn hàng</button>}
     </main>

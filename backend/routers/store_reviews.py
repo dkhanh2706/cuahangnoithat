@@ -1,4 +1,5 @@
 from decimal import Decimal
+from typing import Literal
 from uuid import UUID, uuid4, uuid5, NAMESPACE_URL
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, field_validator
@@ -26,6 +27,7 @@ class CheckoutInput(BaseModel):
     expected_total: Decimal | None = Field(default=None, ge=0)
     items: list[ItemInput] = Field(min_length=1, max_length=100)
     promo_code: str = Field(default="", max_length=30)
+    payment_method: Literal["COD", "CARD", "QR"] = "COD"
     receiver_name: str = Field(min_length=1, max_length=100)
     receiver_phone: str = Field(min_length=1, max_length=20)
     shipping_address: str = Field(min_length=1, max_length=2000)
@@ -128,7 +130,7 @@ def save_order(data, db, user, demo=False, on_created=None):
         raise HTTPException(409, "Giá đã thay đổi. Vui lòng kiểm tra lại tổng tiền và xác nhận đặt hàng lần nữa.")
     order = Order(code=code, user_id=user.id, total=total,
                   receiver_name=data.receiver_name, receiver_phone=data.receiver_phone,
-                  shipping_address=data.shipping_address)
+                  shipping_address=data.shipping_address, payment_method=data.payment_method)
     if demo:
         order.payment_status = "SUCCESS"
     try:
@@ -154,6 +156,35 @@ def save_order(data, db, user, demo=False, on_created=None):
         db.rollback()
         raise
     return {"id": order.id, "code": order.code, "total": order.total, "payment_status": order.payment_status}
+
+
+class PayInput(BaseModel):
+    card_number: str = Field(default="", max_length=30)
+
+
+# Cổng thanh toán GIẢ LẬP: chỉ nhận thẻ thử, không bao giờ xử lý số thẻ thật.
+TEST_CARD_OK = "4242424242424242"
+TEST_CARD_DECLINED = "4000000000000002"
+
+
+@router.post("/orders/{order_id}/pay")
+def pay_order(order_id: int, data: PayInput, db: Session = Depends(get_db), user: User = Depends(require_customer)):
+    order = db.query(Order).filter_by(id=order_id).with_for_update().first()
+    if not order or order.user_id != user.id:
+        raise HTTPException(404, "Không tìm thấy đơn hàng.")
+    if order.payment_method == "COD" or order.status != "PENDING":
+        raise HTTPException(409, "Đơn hàng này không cần hoặc không thể thanh toán online.")
+    if order.payment_status == "SUCCESS":
+        return {"id": order.id, "code": order.code, "payment_status": "SUCCESS"}
+    if order.payment_method == "CARD":
+        digits = "".join(ch for ch in data.card_number if ch.isdigit())
+        if digits == TEST_CARD_DECLINED:
+            raise HTTPException(402, "Thẻ bị từ chối. Đơn vẫn được giữ, bạn có thể thử lại.")
+        if digits != TEST_CARD_OK:
+            raise HTTPException(400, "Đây là thanh toán giả lập, vui lòng dùng thẻ thử 4242 4242 4242 4242. Không nhập số thẻ thật.")
+    order.payment_status = "SUCCESS"
+    db.commit()
+    return {"id": order.id, "code": order.code, "payment_status": "SUCCESS"}
 
 
 def review_response(review, name):
@@ -215,7 +246,7 @@ def order_history(offset: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=
         OrderItemReview.order_item_id.in_([i.id for i in items])).all()}
     return [{"id": o.id, "code": o.code, "total": o.total, "status": o.status,
              "receiver_name": o.receiver_name, "receiver_phone": o.receiver_phone, "shipping_address": o.shipping_address,
-             "payment_status": o.payment_status, "created_at": o.created_at,
+             "payment_status": o.payment_status, "payment_method": o.payment_method, "created_at": o.created_at,
              "items": [{"id": i.id, "product_id": i.product_id, "product_name": i.product_name,
                         "quantity": i.quantity, "unit_price": i.unit_price, "subtotal": i.subtotal,
                         "image_url": product_image(db, i.product_id),

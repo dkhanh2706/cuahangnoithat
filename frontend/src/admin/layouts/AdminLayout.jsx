@@ -15,6 +15,7 @@ import {
   Mail,
   LayoutDashboard,
   Bell,
+  Boxes,
 } from "lucide-react";
 import { endSession } from "../../services/session";
 import usePendingOrders from "../hooks/usePendingOrders";
@@ -36,6 +37,7 @@ function AdminLayout({ children }) {
 
   const getPageTitle = () => {
     if (location.pathname.includes("/admin/orders")) return "Quản Lý Đơn Hàng";
+    if (location.pathname.includes("/admin/inventory")) return "Thống Kê Tồn Kho";
     if (location.pathname.includes("/admin/subscribers")) return "Đăng Ký Nhận Tin";
     if (location.pathname.includes("/admin/chat")) return "Tư Vấn Khách Hàng";
     if (location.pathname.includes("/admin/products")) return "Quản Lý Sản Phẩm";
@@ -97,6 +99,9 @@ function AdminLayout({ children }) {
           <NavLink to="/admin/orders" className={({ isActive }) => `admin-nav-item${isActive ? " active" : ""}`} onClick={() => setSidebarOpen(false)}>
             <ClipboardList size={18} /><span>Quản lý Đơn hàng</span>
             {pending > 0 && <span className="admin-nav-badge" aria-label={`${pending} đơn chờ xác nhận`}>{pending}</span>}
+          </NavLink>
+          <NavLink to="/admin/inventory" className={({ isActive }) => `admin-nav-item${isActive ? " active" : ""}`} onClick={() => setSidebarOpen(false)}>
+            <Boxes size={18} /><span>Thống kê Tồn kho</span>
           </NavLink>
           <NavLink to="/admin/subscribers" className={({ isActive }) => `admin-nav-item${isActive ? " active" : ""}`} onClick={() => setSidebarOpen(false)}>
             <Mail size={18} /><span>Đăng ký nhận tin</span>

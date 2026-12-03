@@ -1,41 +1,51 @@
 /* =========================================================
    CHNT ADMIN DASHBOARD STYLES
-   Aesthetic: Luxury Dark Bronze & Carbon Modern UI
+   Aesthetic: Light warm neutral + bronze accent
    ========================================================= */
 
 /* (font import moved to the aggregate file) */
 
 :root {
-  --admin-bg-base: #0b0c10;
-  --admin-bg-surface: #14161d;
-  --admin-bg-card: #191c24;
-  --admin-bg-elevated: #212530;
-  --admin-border-subtle: rgba(255, 255, 255, 0.07);
-  --admin-border-hover: rgba(197, 155, 108, 0.35);
+  /* Giao diện sáng: nền kem ấm, chữ tối, nhấn vàng đồng (đủ tương phản trên nền trắng) */
+  --admin-bg-base: #f3f1ec;
+  --admin-bg-surface: #ffffff;
+  --admin-bg-card: #ffffff;
+  --admin-bg-elevated: #efece5;
+  --admin-border-subtle: rgba(25, 30, 27, 0.12);
+  --admin-border-hover: rgba(148, 106, 55, 0.5);
+  --admin-tint: rgba(25, 30, 27, 0.04);
+  --admin-tint-strong: rgba(25, 30, 27, 0.09);
 
-  --admin-gold: #c59b6c;
-  --admin-gold-hover: #d6af80;
-  --admin-gold-light: rgba(197, 155, 108, 0.12);
-  --admin-gold-glow: rgba(197, 155, 108, 0.25);
+  --admin-gold: #946a37;
+  --admin-gold-hover: #7a5628;
+  --admin-gold-text: #7a5628;
+  --admin-gold-light: rgba(148, 106, 55, 0.12);
+  --admin-gold-glow: rgba(148, 106, 55, 0.25);
 
-  --admin-text-main: #f3f4f6;
-  --admin-text-muted: #94a3b8;
-  --admin-text-dim: #64748b;
+  --admin-text-strong: #111815;
+  --admin-text-main: #1c2420;
+  --admin-text-muted: #55605a;
+  --admin-text-dim: #68736d;
 
-  --admin-emerald: #10b981;
-  --admin-emerald-bg: rgba(16, 185, 129, 0.12);
-  --admin-rose: #f43f5e;
-  --admin-rose-bg: rgba(244, 63, 94, 0.12);
-  --admin-blue: #38bdf8;
-  --admin-blue-bg: rgba(56, 189, 248, 0.12);
-  --admin-purple: #a855f7;
-  --admin-purple-bg: rgba(168, 85, 247, 0.14);
+  --admin-emerald: #0f8a5f;
+  --admin-emerald-bg: rgba(16, 185, 129, 0.14);
+  --admin-emerald-text: #047857;
+  --admin-rose: #d6264a;
+  --admin-rose-bg: rgba(244, 63, 94, 0.11);
+  --admin-rose-text: #be123c;
+  --admin-blue: #0b7fc1;
+  --admin-blue-bg: rgba(56, 189, 248, 0.17);
+  --admin-blue-text: #0369a1;
+  --admin-purple: #7c3aed;
+  --admin-purple-bg: rgba(168, 85, 247, 0.12);
+  --admin-purple-text: #6d28d9;
+  --admin-amber-text: #a15c07;
 
   --admin-sidebar-width: 270px;
   --admin-topbar-height: 70px;
   --admin-radius: 12px;
   --admin-radius-sm: 8px;
-  --admin-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  --admin-shadow: 0 6px 20px rgba(25, 30, 27, 0.1);
 }
 
 /* Base Admin Layout Structure */

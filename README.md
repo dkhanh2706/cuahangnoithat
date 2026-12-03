@@ -364,6 +364,7 @@ Với database cũ, kiểm tra cấu trúc và sao lưu dữ liệu cần giữ 
 | Script                                         | Mục đích và điều kiện                                                                 |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `python -B -m database.migrate_user_avatar`    | Thêm cột ảnh đại diện; yêu cầu đã có `users`.                                         |
+| `python -B -m database.migrate_payment_method` | Thêm cột phương thức thanh toán (COD/CARD/QR) cho đơn hàng.                           |
 | `python -B -m database.migrate_reviews`        | Tạo bảng đánh giá cửa hàng; yêu cầu các bảng người dùng/đơn hàng nền tảng.            |
 | `python -B -m database.migrate_order_history`  | Tạo bảng đánh giá từng sản phẩm trong đơn; yêu cầu các bảng nền tảng.                 |
 | `python -B -m database.migrate_store_features` | Tạo bảng liên kết bộ sưu tập và đăng ký email; khởi tạo liên kết từ sản phẩm hiện có. |

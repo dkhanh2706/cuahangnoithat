@@ -28,6 +28,7 @@ const Dashboard = lazy(() => import("./admin/pages/Dashboard"));
 const UserManagement = lazy(() => import("./admin/pages/UserManagement"));
 const ProductManagement = lazy(() => import("./admin/pages/ProductManagement"));
 const CustomerChat = lazy(() => import("./admin/pages/CustomerChat"));
+const InventoryStats = lazy(() => import("./admin/pages/InventoryStats"));
 const OrderManagement = lazy(() => import("./admin/pages/OrderManagement"));
 const NewsletterSubscribers = lazy(() => import("./admin/pages/NewsletterSubscribers"));
 import Policies from "./pages/Policies";
@@ -55,6 +56,7 @@ function App() {
           <Route path="/admin/users" element={adminPage(<UserManagement />)} />
           <Route path="/admin/products" element={adminPage(<ProductManagement />)} />
           <Route path="/admin/chat" element={adminPage(<CustomerChat />)} />
+          <Route path="/admin/inventory" element={adminPage(<InventoryStats />)} />
           <Route path="/admin/orders" element={adminPage(<OrderManagement />)} />
           <Route path="/admin/subscribers" element={adminPage(<NewsletterSubscribers />)} />
 

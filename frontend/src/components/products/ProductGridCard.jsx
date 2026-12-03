@@ -1,3 +1,4 @@
+import { imageSrcSet } from "../../services/media";
 import { Star, ShoppingBag, Heart, Check, Eye } from "lucide-react";
 
 function ProductGridCard({ product, isFav, isJustAdded, onOpen, onToggleWishlist, onQuickView, onAddToCart }) {
@@ -17,12 +18,16 @@ function ProductGridCard({ product, isFav, isJustAdded, onOpen, onToggleWishlist
         {/* Dual Images with Hover Swap */}
         <img
           src={primaryImg}
+          srcSet={imageSrcSet(primaryImg)}
+          sizes="(max-width: 768px) 50vw, 25vw"
           alt={product.name}
           className="card-img-primary"
           loading="lazy"
         />
         <img
           src={secondaryImg}
+          srcSet={imageSrcSet(secondaryImg)}
+          sizes="(max-width: 768px) 50vw, 25vw"
           alt={`${product.name} góc khác`}
           className="card-img-secondary"
           loading="lazy"

@@ -64,7 +64,7 @@
   margin-bottom: 18px;
   border-radius: var(--admin-radius-sm);
   background: var(--admin-rose-bg);
-  color: #fda4af;
+  color: var(--admin-rose-text);
   font-size: 13px;
 }
 

@@ -112,7 +112,7 @@
 }
 
 .admin-custom-table thead {
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--admin-tint);
   border-bottom: 1px solid var(--admin-border-subtle);
 }
 
@@ -132,11 +132,11 @@
 }
 
 .admin-custom-table tbody tr:hover {
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--admin-tint);
 }
 
 .admin-custom-table tbody tr.admin-row-highlight {
-  background: linear-gradient(90deg, rgba(197, 155, 108, 0.08) 0%, rgba(20, 22, 29, 0.02) 100%);
+  background: var(--admin-gold-light);
   border-left: 3px solid var(--admin-gold);
 }
 
@@ -186,7 +186,7 @@
   top: -5px;
   right: -5px;
   color: #fde047;
-  filter: drop-shadow(0 1px 3px rgba(0,0,0,0.8));
+  filter: drop-shadow(0 1px 3px rgba(25, 30, 27, 0.14));
 }
 
 .user-text-info {
@@ -196,7 +196,7 @@
 
 .user-full-name {
   font-weight: 600;
-  color: #ffffff;
+  color: var(--admin-text-strong);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -205,7 +205,7 @@
 .super-admin-pill {
   font-size: 9.5px;
   font-weight: 800;
-  color: #fde047;
+  color: var(--admin-amber-text);
   background: rgba(250, 204, 21, 0.15);
   border: 1px solid rgba(250, 204, 21, 0.3);
   padding: 2px 6px;
@@ -245,19 +245,19 @@
 
 .admin-role-badge.admin {
   background: var(--admin-purple-bg);
-  color: #d8b4fe;
+  color: var(--admin-purple-text);
   border: 1px solid rgba(168, 85, 247, 0.3);
 }
 
 .admin-role-badge.staff {
   background: var(--admin-blue-bg);
-  color: #7dd3fc;
+  color: var(--admin-blue-text);
   border: 1px solid rgba(56, 189, 248, 0.3);
 }
 
 .admin-role-badge.customer {
   background: var(--admin-emerald-bg);
-  color: #6ee7b7;
+  color: var(--admin-emerald-text);
   border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
@@ -274,7 +274,7 @@
 
 .admin-status-badge.active {
   background: var(--admin-emerald-bg);
-  color: #34d399;
+  color: var(--admin-emerald-text);
   border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
@@ -287,7 +287,7 @@
 
 .admin-status-badge.locked {
   background: var(--admin-rose-bg);
-  color: #fb7185;
+  color: var(--admin-rose-text);
   border: 1px solid rgba(244, 63, 94, 0.3);
 }
 
@@ -314,15 +314,15 @@
   align-items: center;
   justify-content: center;
   border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--admin-tint);
   color: var(--admin-text-muted);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .action-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  background: var(--admin-tint-strong);
+  color: var(--admin-text-strong);
 }
 
 .action-btn.view:hover:not(:disabled) {
@@ -351,7 +351,7 @@
 
 .action-btn.key:hover:not(:disabled) {
   background: rgba(234, 179, 8, 0.15);
-  color: #facc15;
+  color: var(--admin-amber-text);
   border-color: rgba(234, 179, 8, 0.3);
 }
 
@@ -411,7 +411,7 @@
 }
 
 .pagination-info strong {
-  color: #ffffff;
+  color: var(--admin-text-strong);
 }
 
 .limit-selector {
@@ -423,7 +423,7 @@
 .limit-selector select {
   background: var(--admin-bg-card);
   border: 1px solid var(--admin-border-subtle);
-  color: #ffffff;
+  color: var(--admin-text-strong);
   padding: 4px 8px;
   border-radius: 6px;
   font-size: 12.5px;
@@ -452,8 +452,8 @@
 }
 
 .page-nav-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--admin-tint-strong);
+  border-color: var(--admin-border-subtle);
 }
 
 .page-nav-btn:disabled {

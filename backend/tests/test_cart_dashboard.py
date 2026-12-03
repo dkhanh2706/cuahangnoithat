@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime, timedelta
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -11,7 +12,7 @@ from database.database import Base, get_db
 from models.order_review import Order, OrderItem
 from models.product import Product
 from models.user import User
-from routers import admin_dashboard, order_management, shopping, store_reviews
+from routers import admin_dashboard, admin_inventory, order_management, shopping, store_reviews
 from utils.dependencies import require_admin, require_customer
 
 
@@ -30,7 +31,7 @@ class ShopApiTests(unittest.TestCase):
         self.db.commit()
         self.customer = self.alice
         self.app = FastAPI()
-        for module in (shopping, admin_dashboard, order_management, store_reviews):
+        for module in (shopping, admin_dashboard, admin_inventory, order_management, store_reviews):
             self.app.include_router(module.router)
         self.app.dependency_overrides[get_db] = lambda: self.db
         self.app.dependency_overrides[require_customer] = lambda: self.customer
@@ -128,6 +129,49 @@ class ShopApiTests(unittest.TestCase):
         self.assertEqual(sum(day["orders"] for day in data["daily"]), 4)  # không đếm đơn DEMO
         self.assertEqual([p["name"] for p in data["top_products"]], ["Sofa", "Bàn"])
         self.assertEqual(data["top_products"][0]["quantity"], 2)
+
+    def test_dashboard_category_breakdown_comparison_and_csv_export(self):
+        from models.category import Category
+        living = Category(name="Phòng khách", status=True)
+        self.db.add(living)
+        self.db.flush()
+        self.sofa.category_id = living.id
+        self.db.commit()
+        self.add_order("CHNT-1", "COMPLETED", "6000000", [(self.sofa, 2)])
+        self.add_order("CHNT-2", "COMPLETED", "1000000", [(self.table, 1)])
+        old = self.add_order("CHNT-OLD", "COMPLETED", "2000000", [(self.table, 2)])
+        old.created_at = datetime.now() - timedelta(days=10)  # thuộc kỳ trước của 7 ngày
+        self.db.commit()
+        data = self.client.get("/api/admin/dashboard?days=7").json()
+        self.assertEqual(data["totals"]["revenue_period"], 7000000)
+        self.assertEqual(data["totals"]["revenue_previous"], 2000000)
+        self.assertEqual([(c["name"], c["revenue"]) for c in data["by_category"]],
+                         [("Phòng khách", 6000000), ("Khác", 1000000)])
+        self.assertEqual(self.client.get("/api/admin/dashboard?days=365").status_code, 200)
+        response = self.client.get("/api/admin/dashboard/export?days=7")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.text.startswith("﻿"))
+        self.assertIn("Phòng khách,2,6000000.0", response.text)
+        self.assertIn("Sofa,2,6000000.0", response.text)
+
+    def test_inventory_summary_filters_and_csv(self):
+        self.add_order("CHNT-1", "COMPLETED", "3000000", [(self.sofa, 1)])
+        self.add_order("CHNT-2", "CANCELLED", "500000", [(self.lamp, 5)])  # hủy: không tính đã bán
+        self.add_order("DEMO-3", "COMPLETED", "500000", [(self.lamp, 5)])  # demo: không tính
+        data = self.client.get("/api/admin/inventory").json()
+        # sofa 10x3tr + bàn 2x1tr + đèn 50x0,5tr
+        self.assertEqual(data["summary"], {"products": 3, "units": 62, "value": 57000000.0, "out": 0, "low": 1, "slow": 1})
+        by_name = {i["name"]: i for i in data["items"]}
+        self.assertEqual((by_name["Sofa"]["sold"], by_name["Sofa"]["state"]), (1, "ok"))
+        self.assertEqual(by_name["Bàn"]["state"], "low")
+        self.assertEqual((by_name["Đèn"]["sold"], by_name["Đèn"]["state"]), (0, "slow"))
+        self.assertEqual([i["name"] for i in self.client.get("/api/admin/inventory?state=slow").json()["items"]], ["Đèn"])
+        self.assertEqual([i["name"] for i in self.client.get("/api/admin/inventory?q=sofa").json()["items"]], ["Sofa"])
+        self.assertEqual(self.client.get("/api/admin/inventory?state=bad").status_code, 422)
+        csv_text = self.client.get("/api/admin/inventory/export?state=low").text
+        self.assertTrue(csv_text.startswith("﻿"))
+        self.assertIn("Bàn", csv_text)
+        self.assertNotIn("Sofa", csv_text)
 
     def test_dashboard_low_stock_and_empty_state(self):
         data = self.client.get("/api/admin/dashboard").json()

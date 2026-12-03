@@ -251,6 +251,43 @@ class StoreReviewTests(unittest.TestCase):
         self.assertEqual(self.db.query(OrderItemReview).count(), 2)
         self.assertEqual(self.client.get("/api/product-reviews").json()[0]["order_item_id"], items[-1]["id"])
 
+    def online_order(self, method="CARD"):
+        response = self.client.post("/api/orders", json={
+            "items": [{"product_id": self.product.id, "quantity": 1}], "payment_method": method,
+            "receiver_name": "Khách thử", "receiver_phone": "0901234567", "shipping_address": "Hà Nội"})
+        self.assertEqual(response.status_code, 201, response.text)
+        return response.json()["id"]
+
+    def test_simulated_card_payment(self):
+        order_id = self.online_order()
+        self.assertEqual(self.db.get(Order, order_id).payment_status, "PENDING")
+        pay = lambda card: self.client.post(f"/api/orders/{order_id}/pay", json={"card_number": card})
+        self.assertEqual(pay("4111 1111 1111 1111").status_code, 400)
+        self.assertEqual(pay("4000 0000 0000 0002").status_code, 402)
+        self.assertEqual(self.db.get(Order, order_id).payment_status, "PENDING")
+        self.assertEqual(pay("4242 4242 4242 4242").json()["payment_status"], "SUCCESS")
+        self.assertEqual(pay("").json()["payment_status"], "SUCCESS")  # idempotent
+
+    def test_qr_payment_and_access_rules(self):
+        order_id = self.online_order("QR")
+        self.app.dependency_overrides[require_customer] = lambda: self.other
+        self.assertEqual(self.client.post(f"/api/orders/{order_id}/pay", json={}).status_code, 404)
+        self.app.dependency_overrides[require_customer] = lambda: self.user
+        self.assertEqual(self.client.post(f"/api/orders/{order_id}/pay", json={}).status_code, 200)
+        cod_id = self.checkout().json()["id"]
+        self.assertEqual(self.client.post(f"/api/orders/{cod_id}/pay", json={}).status_code, 409)
+
+    def test_admin_cannot_confirm_unpaid_online_order(self):
+        from routers.order_management import router as admin_router
+        from utils.dependencies import require_admin
+        self.app.include_router(admin_router)
+        self.app.dependency_overrides[require_admin] = lambda: self.user
+        order_id = self.online_order()
+        url = f"/api/admin/orders/{order_id}/status"
+        self.assertEqual(self.client.request("PATCH", url, {"status": "CONFIRMED"}).status_code, 409)
+        self.client.post(f"/api/orders/{order_id}/pay", json={"card_number": "4242424242424242"})
+        self.assertEqual(self.client.request("PATCH", url, {"status": "CONFIRMED"}).status_code, 200)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,7 +4,7 @@ import api from "../../services/api";
 import "../styles/OrderManagement.css";
 
 const labels = { PENDING: "Chờ xác nhận", CONFIRMED: "Đã xác nhận", SHIPPING: "Đang giao", COMPLETED: "Hoàn tất", CANCELLED: "Đã hủy" };
-const payments = { PENDING: "Chưa thu tiền · COD", SUCCESS: "Đã thanh toán", FAILED: "Đã hủy thanh toán", REFUNDED: "Đã hoàn tiền / đơn demo đã hủy" };
+const payments = { PENDING: "Chưa thanh toán", SUCCESS: "Đã thanh toán", FAILED: "Đã hủy thanh toán", REFUNDED: "Đã hoàn tiền / đơn demo đã hủy" };
 const transitions = { PENDING: ["CONFIRMED", "CANCELLED"], CONFIRMED: ["SHIPPING", "CANCELLED"], SHIPPING: ["COMPLETED"] };
 const actions = { CONFIRMED: "Xác nhận đơn", SHIPPING: "Bắt đầu giao hàng", COMPLETED: "Hoàn tất & xác nhận đã thu tiền", CANCELLED: "Hủy đơn & hoàn kho" };
 const money = value => Number(value).toLocaleString("vi-VN") + "₫";
@@ -31,6 +31,11 @@ export default function OrderManagement() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [query, status, page, revision]);
+  // Panel chi tiết nằm dưới danh sách nên phải cuộn tới, nếu không bấm "Chi tiết" trông như không có gì xảy ra.
+  const detailId = selected?.id;
+  useEffect(() => {
+    if (detailId) document.getElementById("order-detail-title")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [detailId]);
   const reload = () => { setLoading(true); setRevision(value => value + 1); };
   const open = async id => {
     setBusy(true); setNotice(""); setPending(null);
@@ -49,7 +54,7 @@ export default function OrderManagement() {
     finally { setBusy(false); }
   };
   return <div className="store-admin-page">
-    <header className="store-admin-heading"><div><span>CHNT · VẬN HÀNH</span><h1>Quản lý đơn hàng</h1><p>Theo dõi đơn COD từ lúc đặt đến khi giao hàng và thu tiền.</p></div><button className="admin-btn secondary" onClick={reload} disabled={loading}><RefreshCw size={16} /> Tải lại</button></header>
+    <header className="store-admin-heading"><div><span>CHNT · VẬN HÀNH</span><h1>Quản lý đơn hàng</h1><p>Theo dõi đơn hàng từ lúc đặt đến khi giao hàng và thanh toán.</p></div><button className="admin-btn secondary" onClick={reload} disabled={loading}><RefreshCw size={16} /> Tải lại</button></header>
     <div className="order-workflow">Chờ xác nhận <ArrowRight size={15} /> Đã xác nhận <ArrowRight size={15} /> Đang giao <ArrowRight size={15} /> Hoàn tất</div>
     <form className="store-admin-filters" onSubmit={event => { event.preventDefault(); setQuery(search.trim()); setPage(0); reload(); }}>
       <label><span>Tìm đơn hàng</span><input placeholder="Mã đơn, người nhận, số điện thoại" value={search} onChange={event => setSearch(event.target.value)} maxLength={150} /></label>
@@ -59,7 +64,7 @@ export default function OrderManagement() {
     {error && <p role="alert" className="store-admin-notice">{error}</p>}
     {notice && <p role="status" className="store-admin-notice">{notice}</p>}
     <div className="store-admin-table-wrap" aria-busy={loading}><table className="store-admin-table"><thead><tr><th>Mã đơn / ngày đặt</th><th>Người nhận</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thanh toán</th><th>Thao tác</th></tr></thead><tbody>
-      {list.items.map(order => <tr key={order.id}><td><strong className="order-code">{order.code}</strong><small>{new Date(order.created_at).toLocaleString("vi-VN")}{order.is_demo ? " · Đơn demo cũ" : ""}</small></td><td>{order.receiver_name}<small>{order.receiver_phone}</small></td><td>{money(order.total)}</td><td><span className={`order-status ${order.status.toLowerCase()}`}>{labels[order.status]}</span></td><td>{payments[order.payment_status]}</td><td><button className="admin-btn secondary" disabled={busy} onClick={() => open(order.id)}>Chi tiết</button></td></tr>)}
+      {list.items.map(order => <tr key={order.id}><td><strong className="order-code">{order.code}</strong><small>{new Date(order.created_at).toLocaleString("vi-VN")}{order.is_demo ? " · Đơn demo cũ" : ""}</small></td><td>{order.receiver_name}<small>{order.receiver_phone}</small></td><td>{money(order.total)}</td><td><span className={`order-status ${order.status.toLowerCase()}`}>{labels[order.status]}</span></td><td>{payments[order.payment_status]} · {order.payment_method}</td><td><button className="admin-btn secondary" disabled={busy} onClick={() => open(order.id)}>Chi tiết</button></td></tr>)}
       {!list.items.length && <tr><td colSpan={6}>{loading ? "Đang tải đơn hàng..." : "Không có đơn hàng phù hợp."}</td></tr>}
     </tbody></table></div>
     <div className="store-admin-pagination"><span>{list.total} đơn hàng · Trang {page + 1}</span><button disabled={page === 0 || loading} onClick={() => { setPage(value => value - 1); setLoading(true); }}>Trước</button><button disabled={(page + 1) * 20 >= list.total || loading} onClick={() => { setPage(value => value + 1); setLoading(true); }}>Sau</button></div>

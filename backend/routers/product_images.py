@@ -1,6 +1,5 @@
 import os
 import uuid
-import shutil
 
 from fastapi import (
     APIRouter,
@@ -23,6 +22,7 @@ from models.user import User
 
 from schemas.product_image import ProductImageResponse
 
+from services.image_processing import ImageRejected, MAX_UPLOAD_BYTES, process_image, variant_paths
 from utils.dependencies import require_admin
 
 
@@ -130,43 +130,15 @@ def upload_product_image(
             detail="Chỉ cho phép ảnh JPG, PNG hoặc WEBP"
         )
 
-    original_extension = os.path.splitext(
-        file.filename
-    )[1].lower()
-
-    if original_extension not in [
-        ".jpg",
-        ".jpeg",
-        ".png",
-        ".webp"
-    ]:
-        raise HTTPException(
-            status_code=400,
-            detail="Định dạng file ảnh không hợp lệ"
-        )
-
-    filename = (
-        f"{uuid.uuid4().hex}"
-        f"{original_extension}"
-    )
-
-    file_path = os.path.join(
-        UPLOAD_FOLDER,
-        filename
-    )
-
     try:
-        with open(
-            file_path,
-            "wb"
-        ) as buffer:
-
-            shutil.copyfileobj(
-                file.file,
-                buffer
-            )
-
-    except Exception:
+        filename = process_image(
+            file.file.read(MAX_UPLOAD_BYTES + 1),
+            UPLOAD_FOLDER,
+            uuid.uuid4().hex
+        )
+    except ImageRejected as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except OSError:
         raise HTTPException(
             status_code=500,
             detail="Không thể lưu file ảnh"
@@ -310,11 +282,15 @@ def delete_product_image(
         relative_path
     )
 
-    if os.path.exists(file_path):
-        try:
-            os.remove(file_path)
-        except Exception:
-            pass
+    for path in [file_path, *(
+        os.path.join(str(config.BACKEND_DIR), v)
+        for v in variant_paths(relative_path)
+    )]:
+        if os.path.exists(path):
+            try:
+                os.remove(path)
+            except Exception:
+                pass
 
     db.delete(image)
     db.commit()

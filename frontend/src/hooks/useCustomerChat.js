@@ -90,6 +90,7 @@ export default function useCustomerChat(open) {
     const message = text.trim();
     if (!message || message.length > 1200 || sendingRef.current) return;
     sendingRef.current = true; setBusy(true); setError("");
+    const startedAt = Date.now();
     const generation = generationRef.current;
     const payload = retry && retryRef.current ? retryRef.current : { message, client_id: crypto.randomUUID(), product_id: productId, suggested_ids: suggestedIds };
     try {
@@ -104,6 +105,8 @@ export default function useCustomerChat(open) {
       const session = sessionRef.current;
       const { data } = await api.post(`/api/live-chat/sessions/${session.id}/messages`, payload,
         { headers: { "X-Chat-Token": session.token }, timeout: 20000 });
+      // Giữ hiệu ứng "đang soạn tin" tối thiểu ~0,9s để phản hồi không bật ra ngay lập tức.
+      await new Promise((resolve) => setTimeout(resolve, Math.max(0, 900 - (Date.now() - startedAt))));
       if (mountedRef.current && generation === generationRef.current) {
         applySnapshot(data); retryRef.current = null; setRetryMessage(null); setError("");
       }

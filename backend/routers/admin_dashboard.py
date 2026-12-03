@@ -1,12 +1,15 @@
 """Số liệu tổng quan cho trang quản trị."""
+import csv
+import io
 from datetime import date, datetime, timedelta
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from database.database import get_db
 from models.order_review import Order, OrderItem
+from models.category import Category
 from models.product import Product
 from models.user import User
 from utils.dependencies import require_admin
@@ -30,7 +33,7 @@ def _day_key(value) -> str:
 
 @router.get("")
 def dashboard(
-    days: int = Query(30, ge=7, le=90),
+    days: int = Query(30, ge=7, le=365),
     db: Session = Depends(get_db),
     admin=Depends(require_admin),
 ):
@@ -47,6 +50,11 @@ def dashboard(
     revenue_total = completed.with_entities(func.coalesce(func.sum(Order.total), 0)).scalar()
     revenue_period = (
         completed.filter(Order.created_at >= since)
+        .with_entities(func.coalesce(func.sum(Order.total), 0))
+        .scalar()
+    )
+    revenue_previous = (
+        completed.filter(Order.created_at >= since - timedelta(days=days), Order.created_at < since)
         .with_entities(func.coalesce(func.sum(Order.total), 0))
         .scalar()
     )
@@ -74,7 +82,24 @@ def dashboard(
         key = (since + timedelta(days=offset)).strftime("%Y-%m-%d")
         series.append({"date": key, "revenue": daily_revenue.get(key, 0.0), "orders": daily_orders.get(key, 0)})
 
-    # Sản phẩm bán chạy (đơn đã hoàn tất)
+    # Doanh thu theo danh mục (đơn hoàn tất trong kỳ; sản phẩm đã xóa hoặc chưa phân loại gộp vào "Khác")
+    category_name = func.coalesce(Category.name, "Khác")
+    by_category = [
+        {"name": name, "quantity": int(quantity or 0), "revenue": float(revenue or 0)}
+        for name, quantity, revenue in (
+            db.query(category_name, func.sum(OrderItem.quantity), func.sum(OrderItem.subtotal))
+            .select_from(OrderItem)
+            .join(Order, Order.id == OrderItem.order_id)
+            .outerjoin(Product, Product.id == OrderItem.product_id)
+            .outerjoin(Category, Category.id == Product.category_id)
+            .filter(Order.status == "COMPLETED", ~Order.code.startswith("DEMO-"), Order.created_at >= since)
+            .group_by(category_name)
+            .order_by(func.sum(OrderItem.subtotal).desc())
+            .all()
+        )
+    ]
+
+    # Sản phẩm bán chạy (đơn đã hoàn tất trong kỳ)
     top_rows = (
         db.query(
             OrderItem.product_name,
@@ -82,7 +107,7 @@ def dashboard(
             func.sum(OrderItem.subtotal).label("revenue"),
         )
         .join(Order, Order.id == OrderItem.order_id)
-        .filter(Order.status == "COMPLETED", ~Order.code.startswith("DEMO-"))
+        .filter(Order.status == "COMPLETED", ~Order.code.startswith("DEMO-"), Order.created_at >= since)
         .group_by(OrderItem.product_name)
         .order_by(func.sum(OrderItem.quantity).desc(), func.sum(OrderItem.subtotal).desc())
         .limit(5)
@@ -113,6 +138,7 @@ def dashboard(
         "totals": {
             "revenue": float(revenue_total or 0),
             "revenue_period": float(revenue_period or 0),
+            "revenue_previous": float(revenue_previous or 0),
             "orders_period": orders_period or 0,
             "pending_orders": by_status["PENDING"],
             "customers": customers_total or 0,
@@ -122,6 +148,44 @@ def dashboard(
         "orders_by_status": by_status,
         "daily": series,
         "top_products": top_products,
+        "by_category": by_category,
         "low_stock": low_stock,
         "low_stock_limit": LOW_STOCK_LIMIT,
     }
+
+
+def _safe(text):
+    """Chặn CSV injection: ô văn bản bắt đầu bằng = + - @ sẽ bị Excel hiểu là công thức."""
+    return "'" + text if text[:1] in "=+-@" else text
+
+
+@router.get("/export")
+def export_csv(
+    days: int = Query(30, ge=7, le=365),
+    db: Session = Depends(get_db),
+    admin=Depends(require_admin),
+):
+    data = dashboard(days=days, db=db, admin=admin)
+    out = io.StringIO()
+    w = csv.writer(out)
+    totals = data["totals"]
+    w.writerow(["BÁO CÁO DOANH THU", f"{days} ngày gần nhất", "Chỉ tính đơn hoàn tất, không tính đơn DEMO"])
+    w.writerow(["Doanh thu kỳ này", totals["revenue_period"]])
+    w.writerow(["Doanh thu kỳ trước", totals["revenue_previous"]])
+    w.writerow(["Số đơn trong kỳ", totals["orders_period"]])
+    w.writerow([])
+    w.writerow(["Ngày", "Doanh thu", "Số đơn"])
+    w.writerows([d["date"], d["revenue"], d["orders"]] for d in data["daily"])
+    w.writerow([])
+    w.writerow(["Danh mục", "Số lượng bán", "Doanh thu"])
+    w.writerows([_safe(c["name"]), c["quantity"], c["revenue"]] for c in data["by_category"])
+    w.writerow([])
+    w.writerow(["Sản phẩm bán chạy", "Số lượng", "Doanh thu"])
+    w.writerows([_safe(p["name"]), p["quantity"], p["revenue"]] for p in data["top_products"])
+    # BOM để Excel đọc đúng tiếng Việt; tên có ký tự đầu nguy hiểm đã qua _safe.
+    body = "﻿" + out.getvalue()
+    return Response(
+        body.encode("utf-8"),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="bao-cao-doanh-thu-{days}-ngay.csv"'},
+    )

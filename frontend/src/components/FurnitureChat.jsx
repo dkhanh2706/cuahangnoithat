@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Check, ChevronDown, LoaderCircle, MessageCircle, RotateCcw, Send, ShoppingBag, Sparkles, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
@@ -25,6 +25,11 @@ export default function FurnitureChat() {
   const actingRef = useRef(false);
   const requestRef = useRef(null);
   const mountedRef = useRef(true);
+  const [done, setDone] = useState(() => new Set()); // tin trợ lý đã gõ xong: hiện đầy đủ ngay
+  const scrollDown = useCallback(() => {
+    if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+  }, []);
+  const markDone = useCallback((id) => setDone((previous) => (previous.has(id) ? previous : new Set(previous).add(id))), []);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -106,9 +111,10 @@ export default function FurnitureChat() {
 
   const reset = async () => {
     if (chat.busy || actingRef.current) return;
-    await chat.reset(); setInput(""); inputRef.current?.focus();
+    await chat.reset(); setDone(new Set()); setInput(""); inputRef.current?.focus();
   };
   const lastAssistant = messages.findLast((message) => message.role === "assistant");
+  const lastTyping = lastAssistant && !done.has(lastAssistant.id);
 
   return (
     <div className="furniture-chat">
@@ -123,10 +129,12 @@ export default function FurnitureChat() {
 
         <div className="furniture-chat-messages" ref={listRef} role="log" aria-label="Cuộc trò chuyện tư vấn" aria-live="polite" aria-relevant="additions text">
           <p className="furniture-chat-note">Chat tạm thời · Làm mới, đăng xuất hoặc rời trang sẽ xóa cuộc trò chuyện.</p>
-          {messages.map((message) => <div key={message.id} className={`furniture-chat-message ${message.role}`}>
+          {messages.map((message) => {
+            const typing = message.role === "assistant" && !done.has(message.id);
+            return <div key={message.id} className={`furniture-chat-message ${message.role}`}>
             {message.role === "assistant" && <small className="furniture-chat-sender">{message.source === "admin" ? "Tư vấn viên CHNT" : "Trợ lý tự động"}</small>}
-            <p className="furniture-chat-bubble">{message.text}</p>
-            {message.offers?.filter((offer) => !offer.parentId).map((offer) => <div className="furniture-chat-offer" key={offer.id}>
+            {typing ? <TypedBubble id={message.id} text={message.text} onTick={scrollDown} onDone={markDone} /> : <p className="furniture-chat-bubble">{message.text}</p>}
+            {!typing && message.offers?.filter((offer) => !offer.parentId).map((offer) => <div className="furniture-chat-offer" key={offer.id}>
               {offer.kind === "bundle" && <h3><ShoppingBag size={16} />{offer.title}</h3>}
               {offer.items.map((item) => <div key={item.product.id} className="furniture-chat-product">
                 {item.product.primary_image && <Link to={`/products/${item.product.id}`} aria-label={`Xem ${item.product.name}`}><img src={productImageUrl(item.product.primary_image)} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} /></Link>}
@@ -142,11 +150,16 @@ export default function FurnitureChat() {
               <OfferActions offer={offer} busy={busy} onYes={() => confirm(message, offer)}
                 onNo={() => updateOffer(message.id, offer.id, { status: "declined", error: "" })} />
             </div>)}
-          </div>)}
-          {busy && <div className="furniture-chat-working" role="status"><LoaderCircle size={15} className="furniture-chat-spin" />{busy === "cart" ? "Đang kiểm tra sản phẩm…" : "Đang chọn gợi ý cho bạn…"}</div>}
+          </div>;
+          })}
+          {chat.busy && !cartBusy && <div className="furniture-chat-message assistant" role="status" aria-label="Trợ lý đang soạn tin">
+            <small className="furniture-chat-sender">Trợ lý tự động</small>
+            <p className="furniture-chat-bubble furniture-chat-typing" aria-hidden="true"><i /><i /><i /></p>
+          </div>}
+          {cartBusy && <div className="furniture-chat-working" role="status"><LoaderCircle size={15} className="furniture-chat-spin" />Đang kiểm tra sản phẩm…</div>}
           {chat.waiting && !busy && <div className="furniture-chat-working" role="status">Đã chuyển tin cho tư vấn viên. Bạn có thể nhắn thêm trong lúc chờ.</div>}
           {error && <div className="furniture-chat-error" role="alert">{error}{retryMessage && <button type="button" disabled={busy} onClick={() => send(retryMessage.message, true)}>Thử lại</button>}</div>}
-          {!busy && !error && <div className="furniture-chat-suggestions">{lastAssistant?.suggestions?.map((suggestion) => <button type="button" key={suggestion} onClick={() => send(suggestion)}>{suggestion}</button>)}</div>}
+          {!busy && !error && !lastTyping && <div className="furniture-chat-suggestions">{lastAssistant?.suggestions?.map((suggestion) => <button type="button" key={suggestion} onClick={() => send(suggestion)}>{suggestion}</button>)}</div>}
         </div>
 
         <Link to="/cart" className="furniture-chat-cart"><ShoppingBag size={15} /> Xem giỏ hàng <span>{cart.reduce((total, item) => total + item.quantity, 0)} món</span></Link>
@@ -175,4 +188,26 @@ function OfferActions({ offer, busy, compact = false, onYes, onNo }) {
     </> : <p className={`furniture-chat-offer-status ${offer.status}`} role="status">{labels[offer.status]}</p>}
     {offer.error && <p className="furniture-chat-error" role="alert">{offer.error}</p>}
   </div>;
+}
+
+// Gõ chữ từng đoạn như đang soạn tin. Bấm vào bong bóng để hiện hết ngay.
+// Bản đầy đủ nằm trong span ẩn để trình đọc màn hình đọc một lần, không đọc từng ký tự.
+function TypedBubble({ id, text, onTick, onDone }) {
+  const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const [shown, setShown] = useState(0);
+  const visible = reduced ? text.length : shown;
+  useEffect(() => {
+    if (reduced) return undefined;
+    const step = Math.max(1, Math.ceil(text.length / 50));
+    const timer = setInterval(() => setShown((count) => Math.min(text.length, count + step)), 16);
+    return () => clearInterval(timer);
+  }, [text, reduced]);
+  useEffect(() => {
+    onTick();
+    if (visible >= text.length) onDone(id);
+  }, [visible, text.length, id, onTick, onDone]);
+  return <p className="furniture-chat-bubble typing-text" onClick={() => setShown(text.length)}>
+    <span className="furniture-chat-sr">{text}</span>
+    <span aria-hidden="true">{text.slice(0, visible)}<i className="furniture-chat-caret" /></span>
+  </p>;
 }

@@ -7,6 +7,17 @@ const adminService = {
     return response.data;
   },
 
+  // Tải báo cáo CSV (cần gửi kèm token nên không dùng thẻ <a> trực tiếp)
+  exportDashboard: async (days = 30) => {
+    const response = await api.get(`/api/admin/dashboard/export?days=${days}`, { responseType: "blob" });
+    const url = URL.createObjectURL(response.data);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `bao-cao-doanh-thu-${days}-ngay.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  },
+
   // Số đơn đang chờ xác nhận (huy hiệu trên menu)
   getOrdersSummary: async () => {
     const response = await api.get("/api/admin/orders/summary");

@@ -16,15 +16,15 @@ function DeleteConfirmModal({ isOpen, onClose, onConfirm, user, loading = false 
         </div>
 
         <div style={{ textAlign: "center", padding: "10px 0 20px" }}>
-          <h3 style={{ fontSize: "19px", color: "#f87171", marginBottom: "8px" }}>
+          <h3 style={{ fontSize: "19px", color: "#be123c", marginBottom: "8px" }}>
             Xác Nhận Xóa Tài Khoản
           </h3>
-          <p style={{ color: "#9ca3af", fontSize: "14px", lineHeight: "1.5" }}>
+          <p style={{ color: "#55605a", fontSize: "14px", lineHeight: "1.5" }}>
             Bạn có chắc chắn muốn xóa tài khoản của người dùng:
             <br />
-            <strong style={{ color: "#ffffff", fontSize: "15px" }}>{user.full_name}</strong>
+            <strong style={{ color: "#111815", fontSize: "15px" }}>{user.full_name}</strong>
             <br />
-            <span style={{ color: "#c59b6c" }}>({user.email})</span>?
+            <span style={{ color: "#7a5628" }}>({user.email})</span>?
           </p>
           <div className="admin-banner danger" style={{ marginTop: "16px", textAlign: "left" }}>
             <span>Hành động này không thể hoàn tác. Mọi dữ liệu liên kết với tài khoản này sẽ bị xóa khỏi cơ sở dữ liệu.</span>

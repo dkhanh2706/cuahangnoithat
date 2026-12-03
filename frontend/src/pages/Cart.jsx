@@ -21,7 +21,14 @@ import {
 import { useCart } from "../context/CartContext";
 import api from "../services/api";
 import { productImageUrl } from "../services/media";
+import PaymentModal from "../components/PaymentModal";
 import "../styles/Cart.css";
+
+const PAYMENT_METHODS = [
+  ["COD", "Thanh toán khi nhận hàng (COD)"],
+  ["CARD", "Thẻ (giả lập)"],
+  ["QR", "Quét mã QR (giả lập)"],
+];
 
 const TRUST_BADGES = [
   { icon: Truck, label: "Miễn phí vận chuyển", sub: "Đơn từ 2.000.000₫" },
@@ -32,16 +39,33 @@ const TRUST_BADGES = [
 
 function Cart() {
   const navigate = useNavigate();
-  const { cart, updateQuantity, removeFromCart, clearCart, completeCheckout, refreshCartProducts, cartTotal, showToast, toggleWishlist, isWishlisted } = useCart();
+  const {
+    cart,
+    updateQuantity,
+    removeFromCart,
+    clearCart,
+    completeCheckout,
+    refreshCartProducts,
+    cartTotal,
+    showToast,
+    toggleWishlist,
+    isWishlisted,
+  } = useCart();
 
   const [promoCode, setPromoCode] = useState("");
   const [discountPercent, setDiscountPercent] = useState(0);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [orderCode, setOrderCode] = useState("");
   const [checkingOut, setCheckingOut] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState("COD");
+  const [payOrder, setPayOrder] = useState(null);
   const checkoutLock = useRef(false);
   const checkoutRequest = useRef(null);
-  const [shipping, setShipping] = useState({ receiver_name: "", receiver_phone: "", shipping_address: "" });
+  const [shipping, setShipping] = useState({
+    receiver_name: "",
+    receiver_phone: "",
+    shipping_address: "",
+  });
   const handleApplyPromo = (e) => {
     e.preventDefault();
     if (promoCode.trim().toUpperCase() === "CHNT10") {
@@ -60,7 +84,10 @@ function Cart() {
   const shippingFee = isFreeShipping ? 0 : 150000;
   const discountAmount = cartTotal * discountPercent;
   const finalTotal = cartTotal - discountAmount + shippingFee;
-  const progressPercent = Math.min((cartTotal / freeShippingThreshold) * 100, 100);
+  const progressPercent = Math.min(
+    (cartTotal / freeShippingThreshold) * 100,
+    100,
+  );
 
   const handleCheckout = async (event) => {
     event.preventDefault();
@@ -73,30 +100,79 @@ function Cart() {
     setCheckingOut(true);
     const payload = {
       ...shipping,
-      items: cart.map(item => ({ product_id: item.product.id, quantity: item.quantity })),
-      promo_code: discountPercent ? (discountPercent === 0.1 ? "CHNT10" : "CHNT20") : "",
+      items: cart.map((item) => ({
+        product_id: item.product.id,
+        quantity: item.quantity,
+      })),
+      payment_method: paymentMethod,
+      promo_code: discountPercent
+        ? discountPercent === 0.1
+          ? "CHNT10"
+          : "CHNT20"
+        : "",
     };
     try {
-      const signature = JSON.stringify({ user: localStorage.getItem("user"), ...payload });
+      const signature = JSON.stringify({
+        user: localStorage.getItem("user"),
+        ...payload,
+      });
       if (!checkoutRequest.current) {
-        try { checkoutRequest.current = JSON.parse(sessionStorage.getItem("chnt_checkout_request")); } catch { /* A fresh request will be created. */ }
+        try {
+          checkoutRequest.current = JSON.parse(
+            sessionStorage.getItem("chnt_checkout_request"),
+          );
+        } catch {
+          /* A fresh request will be created. */
+        }
       }
-      if (checkoutRequest.current?.signature !== signature) checkoutRequest.current = { signature, id: crypto.randomUUID() };
-      try { sessionStorage.setItem("chnt_checkout_request", JSON.stringify(checkoutRequest.current)); } catch { /* The in-memory retry key still works. */ }
-      const { data } = await api.post("/api/orders", { ...payload, expected_total: finalTotal, request_id: checkoutRequest.current.id });
+      if (checkoutRequest.current?.signature !== signature)
+        checkoutRequest.current = { signature, id: crypto.randomUUID() };
+      try {
+        sessionStorage.setItem(
+          "chnt_checkout_request",
+          JSON.stringify(checkoutRequest.current),
+        );
+      } catch {
+        /* The in-memory retry key still works. */
+      }
+      const { data } = await api.post("/api/orders", {
+        ...payload,
+        expected_total: finalTotal,
+        request_id: checkoutRequest.current.id,
+      });
+      completeCheckout(payload.items);
+      try {
+        sessionStorage.removeItem("chnt_checkout_request");
+      } catch {
+        /* No further retry is needed. */
+      }
+      if (paymentMethod !== "COD") {
+        setPayOrder({ ...data, payment_method: paymentMethod });
+        return;
+      }
       setOrderCode(data.code);
       setOrderModalOpen(true);
-      completeCheckout(payload.items);
-      try { sessionStorage.removeItem("chnt_checkout_request"); } catch { /* No further retry is needed. */ }
       navigate("/orders", { state: { checkoutSuccess: true } });
     } catch (err) {
       if (err.response?.status === 409) {
         try {
           const { data: quote } = await api.post("/api/orders/quote", payload);
-          refreshCartProducts(quote.items.map(item => ({ ...item.product, primary_image: productImageUrl(item.product.primary_image) })));
-        } catch { /* Keep the original checkout error visible. */ }
+          refreshCartProducts(
+            quote.items.map((item) => ({
+              ...item.product,
+              primary_image: productImageUrl(item.product.primary_image),
+            })),
+          );
+        } catch {
+          /* Keep the original checkout error visible. */
+        }
       }
-      showToast(typeof err.response?.data?.detail === "string" ? err.response.data.detail : "Không thể thanh toán. Vui lòng thử lại.", "error");
+      showToast(
+        typeof err.response?.data?.detail === "string"
+          ? err.response.data.detail
+          : "Không thể thanh toán. Vui lòng thử lại.",
+        "error",
+      );
     } finally {
       checkoutLock.current = false;
       setCheckingOut(false);
@@ -108,6 +184,16 @@ function Cart() {
     clearCart();
     navigate("/");
   };
+
+  const paymentModal = payOrder && (
+    <PaymentModal
+      order={payOrder}
+      onPaid={() => navigate("/orders", { state: { checkoutSuccess: "paid" } })}
+      onLater={() =>
+        navigate("/orders", { state: { checkoutSuccess: "unpaid" } })
+      }
+    />
+  );
 
   // EMPTY CART STATE
   if (cart.length === 0 && !orderModalOpen) {
@@ -131,7 +217,10 @@ function Cart() {
               <ShoppingBag size={40} />
             </div>
             <h2>Giỏ hàng đang trống</h2>
-            <p>Khám phá bộ sưu tập nội thất cao cấp của CHNT và thêm những sản phẩm yêu thích vào giỏ hàng của bạn.</p>
+            <p>
+              Khám phá bộ sưu tập nội thất cao cấp của CHNT và thêm những sản
+              phẩm yêu thích vào giỏ hàng của bạn.
+            </p>
             <Link to="/products" className="empty-cart-cta">
               <ArrowLeft size={16} />
               <span>Khám phá sản phẩm</span>
@@ -151,6 +240,7 @@ function Cart() {
             ))}
           </div>
         </div>
+        {paymentModal}
       </div>
     );
   }
@@ -196,24 +286,40 @@ function Cart() {
 
       <div className="cart-container">
         {/* FREE SHIPPING PROGRESS BAR */}
-        <div className={`shipping-progress-bar ${isFreeShipping ? "done" : ""}`}>
+        <div
+          className={`shipping-progress-bar ${isFreeShipping ? "done" : ""}`}
+        >
           <div className="shipping-bar-top">
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <Truck size={17} />
               {isFreeShipping ? (
-                <strong>🎉 Đơn hàng đã đủ điều kiện MIỄN PHÍ vận chuyển!</strong>
+                <strong>
+                  🎉 Đơn hàng đã đủ điều kiện MIỄN PHÍ vận chuyển!
+                </strong>
               ) : (
                 <span>
-                  Mua thêm <strong>{Number(freeShippingThreshold - cartTotal).toLocaleString("vi-VN")}₫</strong> để được miễn phí vận chuyển
+                  Mua thêm{" "}
+                  <strong>
+                    {Number(freeShippingThreshold - cartTotal).toLocaleString(
+                      "vi-VN",
+                    )}
+                    ₫
+                  </strong>{" "}
+                  để được miễn phí vận chuyển
                 </span>
               )}
             </div>
             <span className="shipping-threshold-label">
-              {isFreeShipping ? "Miễn phí" : `${freeShippingThreshold.toLocaleString("vi-VN")}₫`}
+              {isFreeShipping
+                ? "Miễn phí"
+                : `${freeShippingThreshold.toLocaleString("vi-VN")}₫`}
             </span>
           </div>
           <div className="shipping-bar-track">
-            <div className="shipping-bar-fill" style={{ width: `${progressPercent}%` }} />
+            <div
+              className="shipping-bar-fill"
+              style={{ width: `${progressPercent}%` }}
+            />
           </div>
         </div>
 
@@ -288,7 +394,10 @@ function Cart() {
                         </button>
                       </div>
                       <strong className="cart-item-subtotal-mobile">
-                        {Number(p.price * item.quantity).toLocaleString("vi-VN")}₫
+                        {Number(p.price * item.quantity).toLocaleString(
+                          "vi-VN",
+                        )}
+                        ₫
                       </strong>
                     </div>
 
@@ -336,10 +445,15 @@ function Cart() {
 
                   {/* Desktop: Subtotal */}
                   <div className="cart-item-subtotal">
-                    <strong>{Number(p.price * item.quantity).toLocaleString("vi-VN")}₫</strong>
+                    <strong>
+                      {Number(p.price * item.quantity).toLocaleString("vi-VN")}₫
+                    </strong>
                     {p.original_price && (
                       <span className="cart-item-original">
-                        {Number(p.original_price * item.quantity).toLocaleString("vi-VN")}₫
+                        {Number(
+                          p.original_price * item.quantity,
+                        ).toLocaleString("vi-VN")}
+                        ₫
                       </span>
                     )}
                   </div>
@@ -376,7 +490,9 @@ function Cart() {
                 Áp dụng
               </button>
             </form>
-            <p className="promo-hint">Thử mã: <code>CHNT10</code> hoặc <code>CHNT20</code></p>
+            <p className="promo-hint">
+              Thử mã: <code>CHNT10</code> hoặc <code>CHNT20</code>
+            </p>
 
             {/* SUMMARY ROWS */}
             <div className="summary-rows">
@@ -399,7 +515,9 @@ function Cart() {
               {discountPercent > 0 && (
                 <div className="summary-row discount">
                   <span>Voucher ({(discountPercent * 100).toFixed(0)}%)</span>
-                  <span>−{Number(discountAmount).toLocaleString("vi-VN")}₫</span>
+                  <span>
+                    −{Number(discountAmount).toLocaleString("vi-VN")}₫
+                  </span>
                 </div>
               )}
             </div>
@@ -412,28 +530,99 @@ function Cart() {
             {discountPercent > 0 && (
               <div className="summary-saving-note">
                 🎉 Bạn tiết kiệm được{" "}
-                <strong>{Number(discountAmount).toLocaleString("vi-VN")}₫</strong>
+                <strong>
+                  {Number(discountAmount).toLocaleString("vi-VN")}₫
+                </strong>
               </div>
             )}
 
             <form className="checkout-shipping-form" onSubmit={handleCheckout}>
               <h4>Thông tin nhận hàng</h4>
-              <label>Họ tên<input required maxLength={100} autoComplete="name" value={shipping.receiver_name} onChange={e => setShipping({ ...shipping, receiver_name: e.target.value })} disabled={checkingOut} /></label>
-              <label>Số điện thoại<input required type="tel" maxLength={20} autoComplete="tel" value={shipping.receiver_phone} onChange={e => setShipping({ ...shipping, receiver_phone: e.target.value })} disabled={checkingOut} /></label>
-              <label>Địa chỉ nhận hàng<textarea required maxLength={2000} autoComplete="street-address" value={shipping.shipping_address} onChange={e => setShipping({ ...shipping, shipping_address: e.target.value })} disabled={checkingOut} /></label>
-            <p>Thanh toán khi nhận hàng (COD). Tồn kho được giữ khi đặt đơn; nhân viên sẽ xác nhận và liên hệ giao hàng.</p>
-            <button className="checkout-btn" type="submit" disabled={orderModalOpen || checkingOut}>
-              <PackageCheck size={18} />
-              <span>{checkingOut ? "Đang xử lý..." : "Đặt hàng · Thanh toán khi nhận"}</span>
-              <ArrowRight size={16} />
-            </button>
+              <label>
+                Họ tên
+                <input
+                  required
+                  maxLength={100}
+                  autoComplete="name"
+                  value={shipping.receiver_name}
+                  onChange={(e) =>
+                    setShipping({ ...shipping, receiver_name: e.target.value })
+                  }
+                  disabled={checkingOut}
+                />
+              </label>
+              <label>
+                Số điện thoại
+                <input
+                  required
+                  type="tel"
+                  maxLength={20}
+                  autoComplete="tel"
+                  value={shipping.receiver_phone}
+                  onChange={(e) =>
+                    setShipping({ ...shipping, receiver_phone: e.target.value })
+                  }
+                  disabled={checkingOut}
+                />
+              </label>
+              <label>
+                Địa chỉ nhận hàng
+                <textarea
+                  required
+                  maxLength={2000}
+                  autoComplete="street-address"
+                  value={shipping.shipping_address}
+                  onChange={(e) =>
+                    setShipping({
+                      ...shipping,
+                      shipping_address: e.target.value,
+                    })
+                  }
+                  disabled={checkingOut}
+                />
+              </label>
+              <fieldset className="payment-methods" disabled={checkingOut}>
+                <legend>Phương thức thanh toán</legend>
+                {PAYMENT_METHODS.map(([value, label]) => (
+                  <label key={value}>
+                    <input
+                      type="radio"
+                      name="payment_method"
+                      value={value}
+                      checked={paymentMethod === value}
+                      onChange={() => setPaymentMethod(value)}
+                    />{" "}
+                    {label}
+                  </label>
+                ))}
+              </fieldset>
+              <p>
+                {paymentMethod === "COD"
+                  ? "Tồn kho được giữ khi đặt đơn; nhân viên sẽ xác nhận và liên hệ giao hàng."
+                  : "Cổng thanh toán giả lập để demo: không trừ tiền thật. Tồn kho được giữ khi đặt đơn."}
+              </p>
+              <button
+                className="checkout-btn"
+                type="submit"
+                disabled={orderModalOpen || checkingOut}
+              >
+                <PackageCheck size={18} />
+                <span>
+                  {checkingOut
+                    ? "Đang xử lý..."
+                    : paymentMethod === "COD"
+                      ? "Đặt hàng · Thanh toán khi nhận"
+                      : "Đặt hàng và thanh toán"}
+                </span>
+                <ArrowRight size={16} />
+              </button>
             </form>
 
             {/* Trust micro-badges */}
             <div className="summary-trust-mini">
               <div className="trust-mini-item">
                 <ShieldCheck size={14} color="#27ae60" />
-                <span>Không yêu cầu thông tin thẻ</span>
+                <span>Thanh toán giả lập, không nhập thẻ thật</span>
               </div>
               <div className="trust-mini-item">
                 <Truck size={14} color="#1e3428" />
@@ -457,6 +646,8 @@ function Cart() {
         </div>
       </div>
 
+      {paymentModal}
+
       {/* ORDER SUCCESS MODAL */}
       {orderModalOpen && (
         <div className="order-success-modal-overlay">
@@ -468,16 +659,28 @@ function Cart() {
             <p>
               Cảm ơn quý khách đã tin tưởng CHNT. Mã đơn hàng:{" "}
               <strong className="order-code-text">{orderCode}</strong>
-              <br />Đơn đang chờ xác nhận. Bạn thanh toán khi nhận hàng.
+              <br />
+              Đơn đang chờ xác nhận. Bạn thanh toán khi nhận hàng.
             </p>
             <div className="success-modal-actions">
-              <Link to="/orders" className="success-shop-btn" onClick={() => setOrderModalOpen(false)}>
+              <Link
+                to="/orders"
+                className="success-shop-btn"
+                onClick={() => setOrderModalOpen(false)}
+              >
                 Xem lịch sử và đánh giá
               </Link>
               <button className="success-home-btn" onClick={handleFinishOrder}>
                 Về trang chủ
               </button>
-              <Link to="/products" className="success-shop-btn" onClick={() => { clearCart(); setOrderModalOpen(false); }}>
+              <Link
+                to="/products"
+                className="success-shop-btn"
+                onClick={() => {
+                  clearCart();
+                  setOrderModalOpen(false);
+                }}
+              >
                 Tiếp tục mua sắm
               </Link>
             </div>

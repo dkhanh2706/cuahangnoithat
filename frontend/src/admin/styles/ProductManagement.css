@@ -9,20 +9,20 @@
 .product-search input { width:100%; }
 .product-cell { display:flex; align-items:center; gap:12px; min-width:240px; max-width:360px; }
 .product-cell img,.product-image-placeholder { width:58px; height:58px; object-fit:cover; border-radius:10px; flex-shrink:0; }
-.product-image-placeholder { display:grid; place-items:center; background:#ffffff0a; }
+.product-image-placeholder { display:grid; place-items:center; background:var(--admin-tint); }
 .product-cell small { display:block; color:var(--admin-text-muted); margin-top:6px; }
 .product-price { white-space:nowrap; }
 .product-actions { display:flex; gap:6px; }
-.product-actions button { display:grid; place-items:center; padding:9px; background:#ffffff08; color:var(--admin-text-main,#eee); border:1px solid var(--admin-border-subtle); border-radius:7px; cursor:pointer; }
-.product-actions button:hover { background:#ffffff18; }
-.product-actions .product-delete { color:#f87171; }
+.product-actions button { display:grid; place-items:center; padding:9px; background:var(--admin-tint); color:var(--admin-text-main,#eee); border:1px solid var(--admin-border-subtle); border-radius:7px; cursor:pointer; }
+.product-actions button:hover { background:var(--admin-tint-strong); }
+.product-actions .product-delete { color: var(--admin-rose-text); }
 .product-empty { text-align:center; padding:48px !important; }
 .product-empty svg { margin:auto; }
 .product-pagination { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:18px 20px; color:var(--admin-text-muted); }
 .product-pagination>div { display:flex; gap:8px; }
 .product-dismiss { margin-left:auto; border:0; background:transparent; color:inherit; cursor:pointer; font-size:22px; }
 .product-dialog { color:var(--admin-text-main,#eee); margin:auto; max-width:720px; }
-.product-dialog::backdrop { background:#000b; backdrop-filter:blur(5px); }
+.product-dialog::backdrop { background:rgba(25,30,27,.5); backdrop-filter:blur(5px); }
 .product-form fieldset { border:0; margin:0; padding:0; display:flex; flex-direction:column; gap:18px; }
 .product-form label { display:flex; flex-direction:column; gap:8px; font-size:14px; }
 .product-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
