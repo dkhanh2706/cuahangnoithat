@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ShoppingBag,
@@ -46,6 +46,7 @@ function Cart() {
     clearCart,
     completeCheckout,
     refreshCartProducts,
+    refreshPrices,
     cartTotal,
     showToast,
     toggleWishlist,
@@ -66,16 +67,31 @@ function Cart() {
     receiver_phone: "",
     shipping_address: "",
   });
-  const handleApplyPromo = (e) => {
+  useEffect(() => {
+    refreshPrices();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Mã được kiểm tra ở máy chủ: mỗi tài khoản chỉ dùng mỗi mã một lần.
+  const [appliedPromo, setAppliedPromo] = useState("");
+  const handleApplyPromo = async (e) => {
     e.preventDefault();
-    if (promoCode.trim().toUpperCase() === "CHNT10") {
-      setDiscountPercent(0.1);
-      showToast("Áp dụng thành công mã CHNT10: Giảm 10%!", "success");
-    } else if (promoCode.trim().toUpperCase() === "CHNT20") {
-      setDiscountPercent(0.2);
-      showToast("Áp dụng thành công mã CHNT20: Giảm 20%!", "success");
-    } else {
-      showToast("Mã ưu đãi không hợp lệ. Thử: CHNT10 hoặc CHNT20", "info");
+    if (!localStorage.getItem("access_token")) {
+      showToast("Vui lòng đăng nhập để dùng mã ưu đãi.", "info");
+      return;
+    }
+    try {
+      const { data } = await api.get(`/api/promos/${encodeURIComponent(promoCode.trim())}`);
+      setDiscountPercent(Number(data.percent));
+      setAppliedPromo(data.code);
+      showToast(`Áp dụng thành công mã ${data.code}: Giảm ${Math.round(data.percent * 100)}%!`, "success");
+    } catch (err) {
+      setDiscountPercent(0);
+      setAppliedPromo("");
+      showToast(
+        typeof err.response?.data?.detail === "string" ? err.response.data.detail : "Không thể kiểm tra mã ưu đãi.",
+        "info",
+      );
     }
   };
 
@@ -105,11 +121,7 @@ function Cart() {
         quantity: item.quantity,
       })),
       payment_method: paymentMethod,
-      promo_code: discountPercent
-        ? discountPercent === 0.1
-          ? "CHNT10"
-          : "CHNT20"
-        : "",
+      promo_code: discountPercent ? appliedPromo : "",
     };
     try {
       const signature = JSON.stringify({

@@ -144,7 +144,7 @@ def create_user(
     TUYỆT ĐỐI không cho phép tạo tài khoản có vai trò ADMIN.
     """
     # Kiểm tra trùng email
-    existing_user = db.query(User).filter(User.email == data.email).first()
+    existing_user = db.query(User).filter(func.lower(User.email) == data.email.strip().lower()).first()
     if existing_user:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

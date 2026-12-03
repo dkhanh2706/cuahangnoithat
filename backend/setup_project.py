@@ -58,6 +58,9 @@ def prepare_data():
     with engine.begin() as connection:
         init_database.Base.metadata.create_all(connection)
         connection.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT"))
+        connection.execute(text("ALTER TABLE orders ADD COLUMN IF NOT EXISTS promo_code VARCHAR(30)"))
+        connection.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_orders_user_promo ON orders (user_id, promo_code) "
+                                "WHERE promo_code IS NOT NULL AND status <> 'CANCELLED'"))
     with SessionLocal() as db:
         outdated = db.query(Product.id).filter(
             Product.name.in_(list(RENAMED)) | (Product.name.in_(RETIRED) & Product.status.is_(True))).first()

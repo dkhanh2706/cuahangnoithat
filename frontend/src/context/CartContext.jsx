@@ -217,6 +217,16 @@ export function CartProvider({ children }) {
       return product ? { ...item, product } : item;
     }));
   };
+  // Lấy lại giá/tồn kho hiện tại từ máy chủ cho các sản phẩm đang có trong giỏ.
+  const refreshPrices = () =>
+    api
+      .get("/api/products")
+      .then(({ data }) => refreshCartProducts(data.map(toCatalogProduct)))
+      .catch(() => {});
+  useEffect(() => {
+    refreshPrices();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const completeCheckout = (orderedItems) => {
     setCart(previous => previous.map(item => ({ ...item,
       quantity: item.quantity - (orderedItems.find(ordered => ordered.product_id === item.product.id)?.quantity || 0),
@@ -259,6 +269,7 @@ export function CartProvider({ children }) {
         updateQuantity,
         clearCart,
         refreshCartProducts,
+        refreshPrices,
         completeCheckout,
         toggleWishlist,
         isWishlisted,

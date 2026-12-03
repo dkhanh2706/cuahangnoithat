@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from database.database import get_db
 from models.category import Category
+from models.product import Product
 from models.user import User
 
 from schemas.category import (
@@ -194,6 +195,12 @@ def delete_category(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Không tìm thấy danh mục"
+        )
+
+    if db.query(Product.id).filter(Product.category_id == category_id).first():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Danh mục còn sản phẩm. Hãy chuyển hoặc xóa các sản phẩm đó trước."
         )
 
     db.delete(category)

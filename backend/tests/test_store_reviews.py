@@ -3,6 +3,7 @@ import os
 import sys
 import unittest
 import asyncio
+from datetime import datetime, timedelta
 import json
 from urllib.parse import urlsplit
 from pathlib import Path
@@ -108,6 +109,10 @@ class StoreReviewTests(unittest.TestCase):
         response = self.checkout()
         self.assertEqual(response.status_code, 201, response.text)
         order = response.json()
+        self.assertEqual(self.client.get("/api/reviews/eligible-orders").json(), [])
+        self.assertEqual(self.client.post("/api/reviews", json={"order_id": order["id"], "rating": 4, "content": "Sớm"}).status_code, 403)
+        self.db.get(Order, order["id"]).payment_status = "SUCCESS"
+        self.db.commit()
         self.assertEqual(float(order["total"]), 1050000)
         self.assertEqual(self.db.get(Product, self.product.id).stock_quantity, 4)
         self.assertEqual(self.db.query(OrderItem).one().product_name, "Bàn")
@@ -122,6 +127,8 @@ class StoreReviewTests(unittest.TestCase):
 
     def test_cannot_review_other_users_order_or_cancelled_order(self):
         order_id = self.checkout().json()["id"]
+        self.db.get(Order, order_id).payment_status = "SUCCESS"
+        self.db.commit()
         self.app.dependency_overrides[require_customer] = lambda: self.other
         payload = {"order_id": order_id, "rating": 5, "content": "Tốt"}
         self.assertEqual(self.client.post("/api/reviews", json=payload).status_code, 403)
@@ -130,6 +137,60 @@ class StoreReviewTests(unittest.TestCase):
         self.db.commit()
         self.assertEqual(self.client.post("/api/reviews", json=payload).status_code, 403)
         self.assertEqual(self.client.get("/api/reviews/eligible-orders").json(), [])
+
+    def test_customer_cancel_restores_stock_and_blocks_confirmed(self):
+        order_id = self.checkout().json()["id"]
+        self.assertEqual(self.db.get(Product, self.product.id).stock_quantity, 4)
+        self.app.dependency_overrides[require_customer] = lambda: self.other
+        self.assertEqual(self.client.post(f"/api/orders/{order_id}/cancel", json={}).status_code, 404)
+        self.app.dependency_overrides[require_customer] = lambda: self.user
+        for _ in range(2):
+            self.assertEqual(self.client.post(f"/api/orders/{order_id}/cancel", json={}).status_code, 200)
+            self.assertEqual(self.db.get(Product, self.product.id).stock_quantity, 5)
+        confirmed = self.checkout().json()["id"]
+        self.db.get(Order, confirmed).status = "CONFIRMED"
+        self.db.commit()
+        self.assertEqual(self.client.post(f"/api/orders/{confirmed}/cancel", json={}).status_code, 409)
+
+    def test_unpaid_online_order_expires_and_returns_stock(self):
+        order_id = self.client.post("/api/orders", json={
+            "items": [{"product_id": self.product.id, "quantity": 2}], "payment_method": "QR",
+            "receiver_name": "A", "receiver_phone": "0901234567", "shipping_address": "HN"}).json()["id"]
+        self.assertEqual(self.db.get(Product, self.product.id).stock_quantity, 3)
+        self.db.get(Order, order_id).created_at = datetime.now() - timedelta(minutes=31)
+        self.db.commit()
+        self.client.get("/api/orders")
+        self.assertEqual(self.db.get(Order, order_id).status, "CANCELLED")
+        self.assertEqual(self.db.get(Product, self.product.id).stock_quantity, 5)
+
+    def test_product_reviews_can_be_filtered_by_product(self):
+        other = Product(name="Ghế", price=500000, stock_quantity=5, status=True)
+        self.db.add(other)
+        self.db.commit()
+        for product, text in ((self.product, "Bàn tốt"), (other, "Ghế tốt")):
+            order = self.client.post("/api/orders/demo", json={"items": [{"product_id": product.id, "quantity": 1}],
+                "receiver_name": "A", "receiver_phone": "0901234567", "shipping_address": "HN"}).json()
+            item = self.db.query(OrderItem).filter_by(order_id=order["id"]).one()
+            self.client.post("/api/product-reviews", json={"order_item_id": item.id, "rating": 5, "content": text})
+        self.assertEqual(len(self.client.get("/api/product-reviews").json()), 2)
+        filtered = self.client.get(f"/api/product-reviews?product_id={self.product.id}").json()
+        self.assertEqual([r["content"] for r in filtered], ["Bàn tốt"])
+
+    def test_promo_code_is_single_use_per_account(self):
+        self.assertEqual(self.client.get("/api/promos/FURNI10").json(), {"code": "FURNI10", "percent": 0.1})
+        self.assertEqual(self.client.get("/api/promos/NOPE").status_code, 400)
+        first = self.checkout()
+        self.assertEqual(first.status_code, 201, first.text)
+        self.assertEqual(self.client.get("/api/promos/furni10").status_code, 409)
+        self.assertEqual(self.checkout().status_code, 409)
+        self.assertEqual(self.db.get(Product, self.product.id).stock_quantity, 4)
+        other_code = {"items": [{"product_id": self.product.id, "quantity": 1}], "promo_code": "CHNT10",
+                      "receiver_name": "A", "receiver_phone": "0901234567", "shipping_address": "HN"}
+        self.assertEqual(self.client.post("/api/orders", json=other_code).status_code, 201)
+        self.client.post(f"/api/orders/{first.json()['id']}/cancel", json={})
+        self.assertEqual(self.client.get("/api/promos/FURNI10").status_code, 200)
+        self.app.dependency_overrides[require_customer] = lambda: self.other
+        self.assertEqual(self.checkout().status_code, 201)
 
     def test_invalid_checkout_does_not_create_order(self):
         self.assertEqual(self.checkout(quantity=6).status_code, 400)

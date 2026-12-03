@@ -57,8 +57,9 @@ def register(
             detail="Không thể đăng ký tài khoản quản trị viên hệ thống"
         )
 
+    email = data.email.strip().lower()
     existing_user = db.query(User).filter(
-        User.email == data.email
+        func.lower(User.email) == email
     ).first()
 
     if existing_user:
@@ -69,7 +70,7 @@ def register(
 
     new_user = User(
         full_name=data.full_name,
-        email=data.email,
+        email=email,
         password_hash=hash_password(
             data.password
         ),
@@ -96,7 +97,7 @@ def login(
 ):
 
     user = db.query(User).filter(
-        User.email == data.email
+        func.lower(User.email) == data.email.strip().lower()
     ).first()
 
     if not user:

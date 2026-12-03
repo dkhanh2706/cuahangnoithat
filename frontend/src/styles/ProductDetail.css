@@ -354,6 +354,12 @@
   margin-bottom: 30px;
 }
 
+.detail-related-section .review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
 /* RESPONSIVE */
 @media (max-width: 960px) {
   .detail-main-grid {

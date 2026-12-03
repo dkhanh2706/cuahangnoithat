@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text, DateTime, Numeric, ForeignKey, CheckConstraint, UniqueConstraint, text
+from sqlalchemy import Column, Integer, String, Text, DateTime, Numeric, ForeignKey, CheckConstraint, Index, UniqueConstraint, text
 from sqlalchemy.sql import func
 from sqlalchemy.dialects.postgresql import ENUM
 from database.database import Base
@@ -20,7 +20,12 @@ class Order(Base):
                                  name="payment_status", create_type=False, validate_strings=True),
                             nullable=False, server_default=text("'PENDING'"))
     payment_method = Column(String(10), nullable=False, default="COD", server_default="COD")
+    promo_code = Column(String(30), nullable=True)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    # Mỗi tài khoản chỉ dùng một mã giảm giá một lần (đơn đã hủy thì được dùng lại).
+    __table_args__ = (Index("uq_orders_user_promo", "user_id", "promo_code", unique=True,
+                            postgresql_where=text("promo_code IS NOT NULL AND status <> 'CANCELLED'"),
+                            sqlite_where=text("promo_code IS NOT NULL AND status <> 'CANCELLED'")),)
 
 
 class OrderItem(Base):

@@ -61,6 +61,16 @@ export default function OrderHistory() {
     finally { submitLock.current = false; setSending(false); }
   }
 
+  async function cancelOrder(order) {
+    if (!window.confirm(`Hủy đơn ${order.code}?`)) return;
+    setNotice("");
+    try {
+      await api.post(`/api/orders/${order.id}/cancel`);
+      setNotice("Đã hủy đơn hàng.");
+      setRevision(value => value + 1);
+    } catch (err) { setNotice(message(err)); }
+  }
+
   async function deleteReview(item) {
     if (deleteLock.current || sending || !window.confirm("Xóa đánh giá này? Bạn có thể viết lại đánh giá sau khi xóa.")) return;
     deleteLock.current = true;
@@ -85,7 +95,7 @@ export default function OrderHistory() {
       {error && <p role="alert">{error} <button onClick={() => window.location.reload()}>Thử lại</button></p>}
       {!loading && !error && orders.length === 0 && <section className="review-panel order-empty"><Package size={40} /><h2>Bạn chưa có đơn hàng</h2><Link to="/products">Khám phá nội thất</Link></section>}
       {orders.map(order => <article className="review-panel order-card" key={order.id}>
-        <header className="order-card-heading"><div><strong>{order.code}</strong><p>{new Date(order.created_at).toLocaleString("vi-VN")}</p>{order.code.startsWith("DEMO-") && <small>Đơn demo cũ · Không thu tiền thật</small>}<p>{order.receiver_name} · {order.receiver_phone}</p><p>{order.shipping_address}</p></div><span className="order-payment">{statusLabels[order.status]}<br /><small>{order.payment_status === "SUCCESS" ? "Đã thanh toán" : order.status === "CANCELLED" ? "Đã hủy thanh toán" : (order.payment_method === "COD" ? "COD · Chưa thu tiền" : "Chưa thanh toán")}</small>{order.payment_method !== "COD" && order.payment_status === "PENDING" && order.status === "PENDING" && <><br /><button type="button" onClick={() => setPayOrder(order)}>Thanh toán</button></>}</span></header>
+        <header className="order-card-heading"><div><strong>{order.code}</strong><p>{new Date(order.created_at).toLocaleString("vi-VN")}</p>{order.code.startsWith("DEMO-") && <small>Đơn demo cũ · Không thu tiền thật</small>}<p>{order.receiver_name} · {order.receiver_phone}</p><p>{order.shipping_address}</p></div><span className="order-payment">{statusLabels[order.status]}<br /><small>{order.payment_status === "SUCCESS" ? "Đã thanh toán" : order.status === "CANCELLED" ? "Đã hủy thanh toán" : (order.payment_method === "COD" ? "COD · Chưa thu tiền" : "Chưa thanh toán")}</small>{order.payment_method !== "COD" && order.payment_status === "PENDING" && order.status === "PENDING" && <><br /><button type="button" onClick={() => setPayOrder(order)}>Thanh toán</button></>}{order.status === "PENDING" && <><br /><button type="button" onClick={() => cancelOrder(order)}>Hủy đơn</button></>}</span></header>
         {order.items.map(item => <div className="order-product-block" key={item.id}>
           <div className="order-product-row">
             {item.image_url ? <img src={productImageUrl(item.image_url)} alt={item.product_name} /> : <div className="order-image-placeholder"><Package /></div>}

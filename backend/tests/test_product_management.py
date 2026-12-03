@@ -16,6 +16,8 @@ import models
 from models.product_image import ProductImage
 from models.user import User
 from routers.products import router
+from routers.categories import router as categories_router
+from models.category import Category
 from routers.store_reviews import router as orders_router
 from utils.dependencies import require_customer, get_current_user
 from test_store_reviews import ASGIClient
@@ -36,6 +38,7 @@ class ProductManagementTests(unittest.TestCase):
         self.app = FastAPI()
         self.app.include_router(router)
         self.app.include_router(orders_router)
+        self.app.include_router(categories_router)
         self.app.dependency_overrides[get_db] = lambda: self.db
         self.app.dependency_overrides[get_current_user] = lambda: self.admin
         self.app.dependency_overrides[require_customer] = lambda: self.customer
@@ -76,6 +79,16 @@ class ProductManagementTests(unittest.TestCase):
         self.assertEqual(self.client.request("PUT", path, {"category_id": 999}).status_code, 400)
         self.assertEqual(self.client.post("/api/products", json={"name": "   ", "price": 1}).status_code, 422)
         self.assertEqual(self.client.request("DELETE", "/api/products/99999").status_code, 404)
+
+    def test_cannot_delete_category_with_products(self):
+        category = Category(name="Ghế")
+        self.db.add(category)
+        self.db.commit()
+        product = self.client.post("/api/products", json={"name": "Ghế", "price": 1, "category_id": category.id}).json()
+        path = f"/api/categories/{category.id}"
+        self.assertEqual(self.client.request("DELETE", path).status_code, 409)
+        self.assertEqual(self.client.request("DELETE", f'/api/products/{product["id"]}').status_code, 200)
+        self.assertEqual(self.client.request("DELETE", path).status_code, 200)
 
     def test_customer_cannot_manage_products(self):
         product = self.create_product()

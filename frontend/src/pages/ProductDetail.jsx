@@ -11,6 +11,8 @@ import {
 import api from "../services/api";
 import { useCart } from "../context/CartContext";
 import { productImageUrl } from "../services/media";
+import ReviewCard from "../components/ReviewCard";
+import "../styles/Reviews.css";
 import "../styles/ProductDetail.css";
 import "../styles/home/ProductShowcase.css";
 
@@ -25,6 +27,7 @@ function ProductDetail() {
   const [loading, setLoading] = useState(true);
   const [related, setRelated] = useState([]);
   const [loadError, setLoadError] = useState("");
+  const [reviews, setReviews] = useState([]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -59,6 +62,9 @@ function ProductDetail() {
 
     loadProduct();
     let active = true;
+    api.get("/api/product-reviews", { params: { product_id: id, limit: 100 } })
+      .then(({ data }) => { if (active) setReviews(data); })
+      .catch(() => { if (active) setReviews([]); });
     api.get("/api/products").then(async ({ data }) => {
       const items = await Promise.all(data.filter(p => String(p.id) !== String(id)).slice(0, 4).map(async p => {
         try {
@@ -142,7 +148,9 @@ function ProductDetail() {
             <h1 className="detail-title">{product.name}</h1>
 
             <div className="detail-rating-row">
-              <Link to="/reviews">Xem đánh giá cửa hàng</Link>
+              <a href="#product-reviews">
+                {reviews.length ? `★ ${(reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)} · ${reviews.length} đánh giá` : "Chưa có đánh giá"}
+              </a>
               <span>•</span>
               <span className="in-stock-tag">Còn hàng</span>
             </div>
@@ -243,6 +251,14 @@ function ProductDetail() {
             </div>
           </div>
         </div>
+
+        {/* PRODUCT REVIEWS */}
+        <section id="product-reviews" className="detail-related-section">
+          <h2>Đánh giá từ khách đã mua</h2>
+          {reviews.length === 0
+            ? <p>Sản phẩm chưa có đánh giá. Hãy là người đầu tiên sau khi mua hàng.</p>
+            : <div className="review-grid">{reviews.map(review => <ReviewCard key={review.id} review={review} />)}</div>}
+        </section>
 
         {/* RELATED PRODUCTS */}
         <section className="detail-related-section">

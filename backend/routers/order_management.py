@@ -25,14 +25,28 @@ def serialize(order, items=None):
     return result
 
 
+def apply_cancel(db, order):
+    """Hủy đơn: hoàn kho (trừ đơn demo) và cập nhật trạng thái thanh toán. Caller commit."""
+    if not order.code.startswith("DEMO-"):
+        quantities = {}
+        for item in db.query(OrderItem).filter_by(order_id=order.id).all():
+            if item.product_id is not None:
+                quantities[item.product_id] = quantities.get(item.product_id, 0) + item.quantity
+        for product in db.query(Product).filter(Product.id.in_(quantities)).order_by(Product.id).with_for_update().all():
+            product.stock_quantity += quantities[product.id]
+    order.status = "CANCELLED"
+    order.payment_status = "REFUNDED" if order.payment_status == "SUCCESS" else "FAILED"
+
+
 @router.get("")
 def orders(q: str = Query("", max_length=150), status: Literal["PENDING", "CONFIRMED", "SHIPPING", "COMPLETED", "CANCELLED"] | None = None,
            offset: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=100),
            db: Session = Depends(get_db), admin=Depends(require_admin)):
     query = db.query(Order)
     if q.strip():
-        pattern = f"%{q.strip()}%"
-        query = query.filter(or_(Order.code.ilike(pattern), Order.receiver_name.ilike(pattern), Order.receiver_phone.ilike(pattern)))
+        term = q.strip().replace("\\", "\\\\").replace("%", "\%").replace("_", "\_")
+        pattern = f"%{term}%"
+        query = query.filter(or_(*(column.ilike(pattern, escape="\\") for column in (Order.code, Order.receiver_name, Order.receiver_phone))))
     if status:
         query = query.filter(Order.status == status)
     return {"total": query.count(), "items": [serialize(o) for o in query.order_by(Order.id.desc()).offset(offset).limit(limit).all()]}
@@ -70,18 +84,14 @@ def update_status(order_id: int, data: StatusInput, db: Session = Depends(get_db
             raise HTTPException(409, "Trạng thái đơn đã thay đổi hoặc bước xử lý không hợp lệ. Vui lòng tải lại.")
         if data.status == "CONFIRMED" and order.payment_method != "COD" and order.payment_status != "SUCCESS":
             raise HTTPException(409, "Khách chưa thanh toán online cho đơn này.")
-        if data.status == "CANCELLED" and not order.code.startswith("DEMO-"):
-            quantities = {}
-            for item in db.query(OrderItem).filter_by(order_id=order.id).all():
-                if item.product_id is not None:
-                    quantities[item.product_id] = quantities.get(item.product_id, 0) + item.quantity
-            for product in db.query(Product).filter(Product.id.in_(quantities)).order_by(Product.id).with_for_update().all():
-                product.stock_quantity += quantities[product.id]
+        if data.status == "CANCELLED":
+            apply_cancel(db, order)
+            db.commit()
+            db.refresh(order)
+            return serialize(order)
         order.status = data.status
         if data.status == "COMPLETED":
             order.payment_status = "SUCCESS"
-        elif data.status == "CANCELLED":
-            order.payment_status = "REFUNDED" if order.payment_status == "SUCCESS" else "FAILED"
         db.commit()
         db.refresh(order)
         return serialize(order)

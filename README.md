@@ -661,4 +661,4 @@ Dự án hỗ trợ đặt COD và quản trị cục bộ. Các giới hạn c�
 
 Hướng mở rộng gồm quản lý đổi trả, dashboard thống kê, đồng bộ giỏ theo tài khoản, dịch vụ email, thanh toán online và lưu trữ/chia sẻ phiên chat.
 
-Tài liệu bổ sung: [ghi chú frontend](frontend/README.md), [tests backend](backend/tests/) và [tests trình duyệt](frontend/tests/).
+Tài liệu bổ sung: [tests backend](backend/tests/) và [tests trình duyệt](frontend/tests/).
