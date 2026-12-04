@@ -64,8 +64,8 @@ export const COLLECTIONS = [
     style: "Japandi",
     is_featured: false,
     badge: "XU HƯỚNG 2026",
-    banner_image: "https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=1920&q=85",
-    thumbnail: "https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=1000&q=85",
+    banner_image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1920&q=85",
+    thumbnail: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1000&q=85",
     tagline: "Giao thoa thiền định Nhật Bản và công năng tối giản phương Bắc",
     description: "Bộ sưu tập mang đến cảm giác buông bỏ âu lo với giường thấp chạm đất, chất liệu gỗ tần bì sấy tự nhiên và đèn ngủ gốm nung thủ công.",
     design_story: "Japandi là sự dung hòa kỳ diệu giữa tinh thần Wabi-Sabi tôn vinh nét đẹp không hoàn hảo và sự chỉn chu công năng của Scandinavia. Mọi chi tiết dư thừa đều được lược bỏ, để lại khoảng thở thanh tịnh giúp bạn phục hồi năng lượng trọn vẹn mỗi đêm.",
@@ -78,10 +78,10 @@ export const COLLECTIONS = [
     materials: ["Gỗ tần bì Ash chọn lọc", "Gốm nung Bát Tràng tráng men mờ", "Sợi bông hữu cơ Organic Cotton", "Mây mắt cáo tự nhiên"],
     detail_images: [
       "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
     ],
     gallery: [
-      "https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=1400&q=85",
+      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=85",
       "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=85",
       "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=1400&q=85",
       "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1400&q=85",
@@ -239,7 +239,7 @@ export const COLLECTIONS = [
     ],
     gallery: [
       "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=85",
-      "https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=1400&q=85",
+      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=85",
       "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1400&q=85",
     ],
   },

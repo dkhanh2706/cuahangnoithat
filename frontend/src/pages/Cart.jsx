@@ -24,12 +24,6 @@ import { productImageUrl } from "../services/media";
 import PaymentModal from "../components/PaymentModal";
 import "../styles/Cart.css";
 
-const PAYMENT_METHODS = [
-  ["COD", "Thanh toán khi nhận hàng (COD)"],
-  ["CARD", "Thẻ (giả lập)"],
-  ["QR", "Quét mã QR (giả lập)"],
-];
-
 const TRUST_BADGES = [
   { icon: Truck, label: "Miễn phí vận chuyển", sub: "Đơn từ 2.000.000₫" },
   { icon: ShieldCheck, label: "Bảo hành đến 5 năm", sub: "Theo từng sản phẩm" },
@@ -56,9 +50,8 @@ function Cart() {
   const [promoCode, setPromoCode] = useState("");
   const [discountPercent, setDiscountPercent] = useState(0);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
-  const [orderCode, setOrderCode] = useState("");
+  const [orderCode] = useState("");
   const [checkingOut, setCheckingOut] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState("COD");
   const [payOrder, setPayOrder] = useState(null);
   const checkoutLock = useRef(false);
   const checkoutRequest = useRef(null);
@@ -120,7 +113,7 @@ function Cart() {
         product_id: item.product.id,
         quantity: item.quantity,
       })),
-      payment_method: paymentMethod,
+      payment_method: "CARD",
       promo_code: discountPercent ? appliedPromo : "",
     };
     try {
@@ -158,13 +151,8 @@ function Cart() {
       } catch {
         /* No further retry is needed. */
       }
-      if (paymentMethod !== "COD") {
-        setPayOrder({ ...data, payment_method: paymentMethod });
-        return;
-      }
-      setOrderCode(data.code);
-      setOrderModalOpen(true);
-      navigate("/orders", { state: { checkoutSuccess: true } });
+      setPayOrder({ ...data, payment_method: "CARD" });
+      return;
     } catch (err) {
       if (err.response?.status === 409) {
         try {
@@ -593,26 +581,7 @@ function Cart() {
                   disabled={checkingOut}
                 />
               </label>
-              <fieldset className="payment-methods" disabled={checkingOut}>
-                <legend>Phương thức thanh toán</legend>
-                {PAYMENT_METHODS.map(([value, label]) => (
-                  <label key={value}>
-                    <input
-                      type="radio"
-                      name="payment_method"
-                      value={value}
-                      checked={paymentMethod === value}
-                      onChange={() => setPaymentMethod(value)}
-                    />{" "}
-                    {label}
-                  </label>
-                ))}
-              </fieldset>
-              <p>
-                {paymentMethod === "COD"
-                  ? "Tồn kho được giữ khi đặt đơn; nhân viên sẽ xác nhận và liên hệ giao hàng."
-                  : "Cổng thanh toán giả lập để demo: không trừ tiền thật. Tồn kho được giữ khi đặt đơn."}
-              </p>
+              <p>Đặt cọc trước 30% (giả lập, không trừ tiền thật), phần còn lại thanh toán khi nhận hàng. Tồn kho được giữ khi đặt đơn.</p>
               <button
                 className="checkout-btn"
                 type="submit"
@@ -620,11 +589,7 @@ function Cart() {
               >
                 <PackageCheck size={18} />
                 <span>
-                  {checkingOut
-                    ? "Đang xử lý..."
-                    : paymentMethod === "COD"
-                      ? "Đặt hàng · Thanh toán khi nhận"
-                      : "Đặt hàng và thanh toán"}
+                  {checkingOut ? "Đang xử lý..." : "Đặt hàng và đặt cọc 30%"}
                 </span>
                 <ArrowRight size={16} />
               </button>
@@ -634,7 +599,7 @@ function Cart() {
             <div className="summary-trust-mini">
               <div className="trust-mini-item">
                 <ShieldCheck size={14} color="#27ae60" />
-                <span>Thanh toán giả lập, không nhập thẻ thật</span>
+                <span>Đặt cọc giả lập, không trừ tiền thật</span>
               </div>
               <div className="trust-mini-item">
                 <Truck size={14} color="#1e3428" />

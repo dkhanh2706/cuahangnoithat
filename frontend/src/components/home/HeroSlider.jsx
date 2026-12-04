@@ -22,7 +22,7 @@ const slides = [
   },
   {
     id: 3,
-    image: "https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=1920&q=85",
+    image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1920&q=85",
     eyebrow: "PHÒNG NGỦ YÊN BÌNH",
     title: "Khoảng lặng để tâm hồn thật sự nghỉ ngơi.",
     description: "Thiết kế giường ngủ phong cách Zen Nhật Bản mang lại giấc ngủ trọn vẹn với chất liệu gỗ tự nhiên không mùi, an toàn tuyệt đối.",

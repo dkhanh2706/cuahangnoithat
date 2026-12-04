@@ -12,13 +12,13 @@ const policies = {
     ["Thời hạn và điều kiện", "Đề nghị đổi trả trong vòng 30 ngày từ khi nhận hàng. Sản phẩm cần còn nguyên trạng, đủ phụ kiện và có mã đơn hàng. Sản phẩm đặt riêng theo kích thước hoặc đã thay đổi kết cấu cần được xem xét riêng."],
     ["Lỗi từ cửa hàng", "Nếu giao sai sản phẩm hoặc có lỗi sản xuất được xác nhận, CHNT trao đổi phương án đổi, sửa hoặc nhận trả; chi phí vận chuyển do cửa hàng chịu."],
     ["Đổi do nhu cầu cá nhân", "Nhân viên kiểm tra tình trạng sản phẩm và thông báo chi phí vận chuyển, tháo lắp nếu có trước khi bạn đồng ý. Đổi trả không áp dụng vô điều kiện."],
-    ["Thanh toán và hoàn tiền", "Website hiện hỗ trợ đặt hàng COD, thanh toán khi nhận hàng. Yêu cầu đổi trả sau giao hàng được nhân viên xử lý riêng; website chưa tự động chuyển tiền hoặc thực hiện giao dịch hoàn tiền."],
+    ["Thanh toán và hoàn tiền", "Website hiện yêu cầu đặt cọc trước 30% giá trị đơn (giả lập, không trừ tiền thật), phần còn lại thanh toán khi nhận hàng. Yêu cầu đổi trả sau giao hàng được nhân viên xử lý riêng; website chưa tự động chuyển tiền hoặc thực hiện giao dịch hoàn tiền."],
   ] },
   shipping: { title: "Vận chuyển & thanh toán", intro: "Theo dõi từng bước từ khi chọn sản phẩm đến lúc nhận hàng.", sections: [
     ["Phí vận chuyển", "Miễn phí vận chuyển cho đơn có tổng giá sản phẩm trước giảm giá từ 2.000.000₫. Đơn dưới mức này áp dụng phí 150.000₫. Tổng sau mã ưu đãi và phí vận chuyển hiển thị tại giỏ hàng."],
     ["Đặt hàng và tồn kho", "Cần đăng nhập tài khoản khách hàng để đặt hàng. Giá và tồn kho được kiểm tra tại máy chủ; tồn kho giảm khi tạo đơn thành công. Nếu đơn bị hủy trước khi giao, số lượng được hoàn kho."],
     ["Xác nhận và giao hàng", "Đơn đi qua các bước Chờ xác nhận → Đã xác nhận → Đang giao → Hoàn tất. Nhân viên liên hệ theo số điện thoại và địa chỉ đã nhập để thống nhất lịch giao, điều kiện tiếp cận và lắp đặt. Không cam kết thời gian giao cố định trước khi xác nhận."],
-    ["Thanh toán khi nhận hàng (COD)", "Không nhập thẻ và không chuyển tiền trên website. Admin chỉ đánh dấu hoàn tất sau khi xác nhận đã giao và thu đủ tiền. Bạn xem tiến độ tại Lịch sử đơn hàng và có thể đánh giá sau khi đơn hoàn tất."],
+    ["Đặt cọc 30% (giả lập)", "Bấm xác nhận đặt cọc để giữ đơn, không trừ tiền thật. Cửa hàng duyệt đơn và bàn giao sau khi đơn đã đặt cọc; phần còn lại thu khi nhận hàng. Bạn xem tiến độ tại Lịch sử đơn hàng và có thể đánh giá sau khi đơn hoàn tất."],
     ["Hủy đơn", "Liên hệ nhân viên qua mục Tư vấn nội thất và cung cấp mã đơn. Admin có thể hủy đơn đang chờ hoặc đã xác nhận; đơn đã chuyển giao hàng không thể hủy trực tiếp trên hệ thống."],
   ] },
   privacy: { title: "Thông tin & đăng ký nhận tin", intro: "Bạn chủ động quyết định thông tin liên hệ được lưu tại CHNT.", sections: [

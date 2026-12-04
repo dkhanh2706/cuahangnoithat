@@ -30,21 +30,24 @@ class StoreCompletionTests(unittest.TestCase):
         return {"items": [{"product_id": self.product.id, "quantity": 1}],
             "receiver_name": "Khach", "receiver_phone": "0901234567", "shipping_address": "Ha Noi", **updates}
 
-    def place(self, **updates):
+    def place(self, pay=True, **updates):
         response = self.client.post("/api/orders", self.payload(**updates))
         self.assertEqual(response.status_code, 201, response.text)
+        if pay:
+            self.client.post(f"/api/orders/{response.json()['id']}/pay", {"card_number": "1"})
         return response.json()
 
     def transition(self, order, status):
         return self.client.request("PATCH", f"/api/admin/orders/{order['id']}/status", {"status": status})
 
     def test_cod_lifecycle_and_customer_history(self):
-        order = self.place(promo_code="CHNT10")
+        order = self.place(pay=False, promo_code="CHNT10")
         self.assertEqual(order["payment_status"], "PENDING")
         self.assertTrue(order["code"].startswith("CHNT-"))
         self.assertEqual(self.db.get(Product, self.product.id).stock_quantity, 4)
         item_id = self.client.get("/api/orders").json()[0]["items"][0]["id"]
         self.assertEqual(self.client.post("/api/product-reviews", {"order_item_id": item_id, "rating": 5, "content": "Tot"}).status_code, 403)
+        self.client.post(f"/api/orders/{order['id']}/pay", {"card_number": "1"})
         for status in ["CONFIRMED", "SHIPPING", "COMPLETED"]:
             response = self.transition(order, status)
             self.assertEqual(response.status_code, 200, response.text)

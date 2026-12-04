@@ -95,7 +95,7 @@ export default function OrderHistory() {
       {error && <p role="alert">{error} <button onClick={() => window.location.reload()}>Thử lại</button></p>}
       {!loading && !error && orders.length === 0 && <section className="review-panel order-empty"><Package size={40} /><h2>Bạn chưa có đơn hàng</h2><Link to="/products">Khám phá nội thất</Link></section>}
       {orders.map(order => <article className="review-panel order-card" key={order.id}>
-        <header className="order-card-heading"><div><strong>{order.code}</strong><p>{new Date(order.created_at).toLocaleString("vi-VN")}</p>{order.code.startsWith("DEMO-") && <small>Đơn demo cũ · Không thu tiền thật</small>}<p>{order.receiver_name} · {order.receiver_phone}</p><p>{order.shipping_address}</p></div><span className="order-payment">{statusLabels[order.status]}<br /><small>{order.payment_status === "SUCCESS" ? "Đã thanh toán" : order.status === "CANCELLED" ? "Đã hủy thanh toán" : (order.payment_method === "COD" ? "COD · Chưa thu tiền" : "Chưa thanh toán")}</small>{order.payment_method !== "COD" && order.payment_status === "PENDING" && order.status === "PENDING" && <><br /><button type="button" onClick={() => setPayOrder(order)}>Thanh toán</button></>}{order.status === "PENDING" && <><br /><button type="button" onClick={() => cancelOrder(order)}>Hủy đơn</button></>}</span></header>
+        <header className="order-card-heading"><div><strong>{order.code}</strong><p>{new Date(order.created_at).toLocaleString("vi-VN")}</p>{order.code.startsWith("DEMO-") && <small>Đơn demo cũ · Không thu tiền thật</small>}<p>{order.receiver_name} · {order.receiver_phone}</p><p>{order.shipping_address}</p></div><span className="order-payment">{statusLabels[order.status]}<br /><small>{order.payment_status === "SUCCESS" ? (order.payment_method === "COD" ? "Đã thanh toán" : "Đã đặt cọc 30%") : order.status === "CANCELLED" ? "Đã hủy thanh toán" : (order.payment_method === "COD" ? "COD · Chưa thu tiền" : "Chưa đặt cọc")}</small>{order.payment_method !== "COD" && order.payment_status === "PENDING" && order.status === "PENDING" && <><br /><button type="button" onClick={() => setPayOrder(order)}>Đặt cọc</button></>}{order.status === "PENDING" && <><br /><button type="button" onClick={() => cancelOrder(order)}>Hủy đơn</button></>}</span></header>
         {order.items.map(item => <div className="order-product-block" key={item.id}>
           <div className="order-product-row">
             {item.image_url ? <img src={productImageUrl(item.image_url)} alt={item.product_name} /> : <div className="order-image-placeholder"><Package /></div>}
@@ -111,9 +111,9 @@ export default function OrderHistory() {
             <div><button disabled={sending || !content.trim()}>{sending ? "Đang gửi..." : "Gửi đánh giá"}</button> <button type="button" disabled={sending} onClick={() => setSelected(null)}>Đóng</button></div>
           </form>}
         </div>)}
-        <footer className="order-total">Tổng thanh toán <strong>{money(order.total)}</strong></footer>
+        <footer className="order-total">Tổng đơn hàng <strong>{money(order.total)}</strong>{order.payment_method !== "COD" && order.status !== "CANCELLED" && <small> · {order.payment_status === "SUCCESS" ? `Đã cọc ${money(order.deposit)} · Còn thu khi nhận hàng ${money(Number(order.total) - Number(order.deposit))}` : `Cần cọc ${money(order.deposit)}`}</small>}</footer>
       </article>)}
-      {payOrder && <PaymentModal order={payOrder} onLater={() => setPayOrder(null)} onPaid={() => { setPayOrder(null); setNotice("Thanh toán thành công!"); setRevision(v => v + 1); }} />}
+      {payOrder && <PaymentModal order={payOrder} onLater={() => setPayOrder(null)} onPaid={() => { setPayOrder(null); setNotice("Đặt cọc thành công! Cửa hàng sẽ duyệt đơn và liên hệ bàn giao."); setRevision(v => v + 1); }} />}
       {loading && <p role="status">Đang tải đơn hàng...</p>}
       {hasMore && <button disabled={loading} onClick={loadMore}>Xem thêm đơn hàng</button>}
     </main>

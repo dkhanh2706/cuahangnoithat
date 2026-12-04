@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
@@ -9,13 +10,18 @@ from models.product import Product
 from utils.dependencies import require_admin
 
 router = APIRouter(prefix="/api/admin/orders", tags=["Order management"])
+DEPOSIT_RATE = Decimal("0.3")  # đặt cọc 30%, phần còn lại thu khi giao hàng
+
+
+def deposit_of(total):
+    return (Decimal(total) * DEPOSIT_RATE).quantize(Decimal("1"))
 TRANSITIONS = {"PENDING": {"CONFIRMED", "CANCELLED"}, "CONFIRMED": {"SHIPPING", "CANCELLED"},
                "SHIPPING": {"COMPLETED"}, "COMPLETED": set(), "CANCELLED": set()}
 
 
 def serialize(order, items=None):
     result = {"id": order.id, "code": order.code, "status": order.status,
-        "payment_status": order.payment_status, "payment_method": order.payment_method, "total": order.total, "created_at": order.created_at,
+        "payment_status": order.payment_status, "payment_method": order.payment_method, "total": order.total, "deposit": deposit_of(order.total), "created_at": order.created_at,
         "receiver_name": order.receiver_name, "receiver_phone": order.receiver_phone,
         "shipping_address": order.shipping_address, "user_id": order.user_id,
         "is_demo": order.code.startswith("DEMO-")}

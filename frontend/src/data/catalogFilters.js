@@ -13,7 +13,7 @@ export const ROOM_BANNERS = {
     eyebrow: "KHOẢNG LẶNG BÌNH YÊN",
     title: "Chăm Sóc Giấc Ngủ Trọn Vẹn",
     description: "Giường ngủ gỗ tần bì phong cách Zen Nhật Bản, tủ đầu giường và bàn phấn tối giản mang lại cảm giác an yên tuyệt đối.",
-    image: "https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=1600&q=85",
+    image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1600&q=85",
   },
   "phong-an": {
     name: "Phòng ăn & Bếp",

@@ -62,6 +62,11 @@ class ASGIClient:
         return self.request("POST", path, json)
 
 
+@event.listens_for(Order, "before_insert")
+def local_created_at(_mapper, _connection, order):
+    order.created_at = order.created_at or datetime.now()  # sqlite ghi giờ UTC, sẽ bị coi là quá hạn thanh toán
+
+
 class StoreReviewTests(unittest.TestCase):
     def test_order_status_bindings_use_existing_postgresql_enums(self):
         statement = Order.__table__.insert().values(payment_status="SUCCESS", status="PENDING")
@@ -97,16 +102,19 @@ class StoreReviewTests(unittest.TestCase):
         self.db.close()
         self.engine.dispose()
 
-    def checkout(self, quantity=1):
-        return self.client.post("/api/orders", json={
+    def checkout(self, quantity=1, pay=True):
+        response = self.client.post("/api/orders", json={
             "items": [{"product_id": self.product.id, "quantity": quantity}],
             "promo_code": "FURNI10", "receiver_name": "Khách thử",
             "receiver_phone": "0901234567", "shipping_address": "Hà Nội",
         })
+        if pay and response.status_code == 201:  # thanh toán thẻ giả lập luôn thành công
+            self.client.post(f"/api/orders/{response.json()['id']}/pay", json={"card_number": "1"})
+        return response
 
     def test_checkout_review_and_public_visibility(self):
         self.assertEqual(self.client.get("/api/reviews/eligible-orders").json(), [])
-        response = self.checkout()
+        response = self.checkout(pay=False)
         self.assertEqual(response.status_code, 201, response.text)
         order = response.json()
         self.assertEqual(self.client.get("/api/reviews/eligible-orders").json(), [])
@@ -154,8 +162,7 @@ class StoreReviewTests(unittest.TestCase):
 
     def test_unpaid_online_order_expires_and_returns_stock(self):
         order_id = self.client.post("/api/orders", json={
-            "items": [{"product_id": self.product.id, "quantity": 2}], "payment_method": "QR",
-            "receiver_name": "A", "receiver_phone": "0901234567", "shipping_address": "HN"}).json()["id"]
+            "items": [{"product_id": self.product.id, "quantity": 2}],             "receiver_name": "A", "receiver_phone": "0901234567", "shipping_address": "HN"}).json()["id"]
         self.assertEqual(self.db.get(Product, self.product.id).stock_quantity, 3)
         self.db.get(Order, order_id).created_at = datetime.now() - timedelta(minutes=31)
         self.db.commit()
@@ -241,7 +248,7 @@ class StoreReviewTests(unittest.TestCase):
         self.assertNotIn("receiver_phone", public)
 
     def test_history_is_private_and_unpaid_cancelled_reviews_are_blocked(self):
-        order_id = self.checkout().json()["id"]
+        order_id = self.checkout(pay=False).json()["id"]
         item = self.db.query(OrderItem).one()
         payload = {"order_item_id": item.id, "rating": 5, "content": "Tốt"}
         self.assertEqual(self.client.post("/api/product-reviews", json=payload).status_code, 403)
@@ -323,20 +330,17 @@ class StoreReviewTests(unittest.TestCase):
         order_id = self.online_order()
         self.assertEqual(self.db.get(Order, order_id).payment_status, "PENDING")
         pay = lambda card: self.client.post(f"/api/orders/{order_id}/pay", json={"card_number": card})
-        self.assertEqual(pay("4111 1111 1111 1111").status_code, 400)
-        self.assertEqual(pay("4000 0000 0000 0002").status_code, 402)
-        self.assertEqual(self.db.get(Order, order_id).payment_status, "PENDING")
-        self.assertEqual(pay("4242 4242 4242 4242").json()["payment_status"], "SUCCESS")
+        self.assertEqual(pay("4000 0000 0000 0002").json()["payment_status"], "SUCCESS")  # số thẻ nào cũng được
         self.assertEqual(pay("").json()["payment_status"], "SUCCESS")  # idempotent
 
-    def test_qr_payment_and_access_rules(self):
-        order_id = self.online_order("QR")
+    def test_payment_access_rules(self):
+        order_id = self.online_order()
+        self.assertEqual(float(self.client.get("/api/orders").json()[0]["deposit"]), 345000)  # cọc 30% của 1.150.000 (đã gồm phí ship)
         self.app.dependency_overrides[require_customer] = lambda: self.other
         self.assertEqual(self.client.post(f"/api/orders/{order_id}/pay", json={}).status_code, 404)
         self.app.dependency_overrides[require_customer] = lambda: self.user
         self.assertEqual(self.client.post(f"/api/orders/{order_id}/pay", json={}).status_code, 200)
-        cod_id = self.checkout().json()["id"]
-        self.assertEqual(self.client.post(f"/api/orders/{cod_id}/pay", json={}).status_code, 409)
+        self.assertEqual(self.client.post(f"/api/orders/{order_id}/pay", json={}).json()["payment_status"], "SUCCESS")
 
     def test_admin_cannot_confirm_unpaid_online_order(self):
         from routers.order_management import router as admin_router

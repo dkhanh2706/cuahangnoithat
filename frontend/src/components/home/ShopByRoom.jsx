@@ -14,7 +14,7 @@ const rooms = [
     name: "Phòng ngủ",
     slug: "phong-ngu",
     count: 18,
-    image: "https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=800&q=80",
+    image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
     tag: "Bình yên & Thư thái",
   },
   {
