@@ -19,7 +19,7 @@ const policies = {
     ["Đặt hàng và tồn kho", "Cần đăng nhập tài khoản khách hàng để đặt hàng. Giá và tồn kho được kiểm tra tại máy chủ; tồn kho giảm khi tạo đơn thành công. Nếu đơn bị hủy trước khi giao, số lượng được hoàn kho."],
     ["Xác nhận và giao hàng", "Đơn đi qua các bước Chờ xác nhận → Đã xác nhận → Đang giao → Hoàn tất. Nhân viên liên hệ theo số điện thoại và địa chỉ đã nhập để thống nhất lịch giao, điều kiện tiếp cận và lắp đặt. Không cam kết thời gian giao cố định trước khi xác nhận."],
     ["Đặt cọc 30% (giả lập)", "Bấm xác nhận đặt cọc để giữ đơn, không trừ tiền thật. Cửa hàng duyệt đơn và bàn giao sau khi đơn đã đặt cọc; phần còn lại thu khi nhận hàng. Bạn xem tiến độ tại Lịch sử đơn hàng và có thể đánh giá sau khi đơn hoàn tất."],
-    ["Hủy đơn", "Liên hệ nhân viên qua mục Tư vấn nội thất và cung cấp mã đơn. Admin có thể hủy đơn đang chờ hoặc đã xác nhận; đơn đã chuyển giao hàng không thể hủy trực tiếp trên hệ thống."],
+    ["Hủy đơn và hoàn cọc", "Hủy khi shop chưa xác nhận: hoàn 100% tiền cọc. Hủy sau khi đã xác nhận nhưng chưa giao: hoàn 15% giá trị đơn. Khi nhận hàng, hãy khui hàng, chụp ảnh và bấm “Báo giao sai hàng” trong Lịch sử đơn hàng trước khi thanh toán phần còn lại: nếu giao sai hàng và được cửa hàng duyệt, bạn được hoàn 100% tiền cọc; nếu hàng đúng mà bạn không nhận, tiền cọc 30% sẽ không được hoàn và cửa hàng thu hồi lại hàng."],
   ] },
   privacy: { title: "Thông tin & đăng ký nhận tin", intro: "Bạn chủ động quyết định thông tin liên hệ được lưu tại CHNT.", sections: [
     ["Email nhận tin", "Khi chọn đồng ý và gửi biểu mẫu, email được lưu vào database để nhân viên CHNT quản lý thông tin liên hệ và ưu đãi. Đăng ký không tự động gửi email; hiện website chưa kết nối dịch vụ gửi thư."],

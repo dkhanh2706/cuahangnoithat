@@ -98,7 +98,7 @@ function AdminLayout({ children }) {
           </NavLink>
           <NavLink to="/admin/orders" className={({ isActive }) => `admin-nav-item${isActive ? " active" : ""}`} onClick={() => setSidebarOpen(false)}>
             <ClipboardList size={18} /><span>Quản lý Đơn hàng</span>
-            {pending > 0 && <span className="admin-nav-badge" aria-label={`${pending} đơn chờ xác nhận`}>{pending}</span>}
+            {pending > 0 && <span className="admin-nav-badge" aria-label={`${pending} đơn cần xử lý`}>{pending}</span>}
           </NavLink>
           <NavLink to="/admin/inventory" className={({ isActive }) => `admin-nav-item${isActive ? " active" : ""}`} onClick={() => setSidebarOpen(false)}>
             <Boxes size={18} /><span>Thống kê Tồn kho</span>

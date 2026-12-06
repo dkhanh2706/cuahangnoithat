@@ -21,6 +21,13 @@ class Order(Base):
                             nullable=False, server_default=text("'PENDING'"))
     payment_method = Column(String(10), nullable=False, default="COD", server_default="COD")
     promo_code = Column(String(30), nullable=True)
+    cancel_reason = Column(String(300), nullable=True)
+    refund_amount = Column(Numeric(15, 2), nullable=True)  # tiền cọc đã hoàn khi hủy
+    # Khách báo giao sai hàng: REQUESTED -> APPROVED (hoàn cọc, hủy đơn) | REJECTED
+    return_status = Column(String(10), nullable=True)
+    return_note = Column(String(500), nullable=True)
+    return_evidence = Column(Text, nullable=True)  # đường dẫn ảnh, mỗi dòng một ảnh
+    return_response = Column(String(300), nullable=True)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
     # Mỗi tài khoản chỉ dùng một mã giảm giá một lần (đơn đã hủy thì được dùng lại).
     __table_args__ = (Index("uq_orders_user_promo", "user_id", "promo_code", unique=True,

@@ -4,6 +4,7 @@ import sys
 import unittest
 import asyncio
 from datetime import datetime, timedelta
+from decimal import Decimal
 import json
 from urllib.parse import urlsplit
 from pathlib import Path
@@ -155,10 +156,30 @@ class StoreReviewTests(unittest.TestCase):
         for _ in range(2):
             self.assertEqual(self.client.post(f"/api/orders/{order_id}/cancel", json={}).status_code, 200)
             self.assertEqual(self.db.get(Product, self.product.id).stock_quantity, 5)
+        order = self.db.get(Order, order_id)
+        self.db.refresh(order)
+        self.assertEqual(order.refund_amount, order.total * Decimal("0.3"))  # hủy khi chưa xác nhận: hoàn 100% cọc
         confirmed = self.checkout().json()["id"]
         self.db.get(Order, confirmed).status = "CONFIRMED"
         self.db.commit()
-        self.assertEqual(self.client.post(f"/api/orders/{confirmed}/cancel", json={}).status_code, 409)
+        done = self.client.post(f"/api/orders/{confirmed}/cancel", json={})
+        self.assertEqual(done.status_code, 200)
+        self.assertEqual(Decimal(str(done.json()["refund_amount"])), self.db.get(Order, confirmed).total * Decimal("0.15"))
+        shipping = self.checkout().json()["id"]
+        self.db.get(Order, shipping).status = "SHIPPING"
+        self.db.commit()
+        self.assertEqual(self.client.post(f"/api/orders/{shipping}/cancel", json={}).status_code, 409)
+
+    def test_refund_policy_by_cancel_kind(self):
+        from routers.order_management import refund_for
+        order = Order(total=Decimal("1000000"), status="SHIPPING", payment_status="SUCCESS")
+        self.assertEqual(refund_for(order, "SHOP"), Decimal("300000"))     # giao sai: hoàn 100% cọc
+        self.assertEqual(refund_for(order, "RETURN"), Decimal("0"))        # hàng đúng, khách trả: mất cọc
+        self.assertEqual(refund_for(order, "CUSTOMER"), Decimal("150000"))  # hủy sau khi xác nhận: 15%
+        order.status = "PENDING"
+        self.assertEqual(refund_for(order, "CUSTOMER"), Decimal("300000"))
+        order.payment_status = "PENDING"
+        self.assertEqual(refund_for(order, "SHOP"), Decimal("0"))          # chưa cọc thì không có gì để hoàn
 
     def test_unpaid_online_order_expires_and_returns_stock(self):
         order_id = self.client.post("/api/orders", json={

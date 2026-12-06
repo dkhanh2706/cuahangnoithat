@@ -13,7 +13,7 @@ from models.order_review import Order, OrderItem, StoreReview, OrderItemReview
 from models.product_image import ProductImage
 import config
 from services.email_service import send_new_order_email
-from routers.order_management import apply_cancel, deposit_of
+from routers.order_management import apply_cancel, deposit_of, return_info
 from utils.dependencies import require_customer
 
 router = APIRouter(prefix="/api", tags=["Orders and store reviews"])
@@ -69,7 +69,7 @@ def expire_unpaid_orders(db):
         ~Order.code.startswith("DEMO-"), Order.created_at < cutoff).with_for_update().all()
     try:
         for order in stale:
-            apply_cancel(db, order)
+            apply_cancel(db, order, "Quá hạn đặt cọc, hệ thống tự hủy đơn.")
         db.commit()
     except Exception:
         db.rollback()
@@ -221,21 +221,21 @@ def pay_order(order_id: int, db: Session = Depends(get_db), user: User = Depends
 
 @router.post("/orders/{order_id}/cancel")
 def cancel_own_order(order_id: int, db: Session = Depends(get_db), user: User = Depends(require_customer)):
-    """Khách tự hủy đơn khi shop chưa xác nhận."""
+    """Khách tự hủy trước khi giao: chưa xác nhận hoàn 100% cọc, đã xác nhận hoàn 15% giá trị đơn."""
     try:
         order = db.query(Order).filter_by(id=order_id).with_for_update().first()
         if not order or order.user_id != user.id:
             raise HTTPException(404, "Không tìm thấy đơn hàng.")
         if order.status == "CANCELLED":
             return {"id": order.id, "code": order.code, "status": order.status}
-        if order.status != "PENDING":
-            raise HTTPException(409, "Đơn đã được xác nhận nên không thể tự hủy. Vui lòng liên hệ cửa hàng.")
-        apply_cancel(db, order)
+        if order.status not in ("PENDING", "CONFIRMED"):
+            raise HTTPException(409, "Đơn đang giao nên không thể tự hủy. Vui lòng liên hệ cửa hàng.")
+        apply_cancel(db, order, "Khách hàng tự hủy đơn.")
         db.commit()
     except Exception:
         db.rollback()
         raise
-    return {"id": order.id, "code": order.code, "status": order.status}
+    return {"id": order.id, "code": order.code, "status": order.status, "refund_amount": order.refund_amount}
 
 
 def review_response(review, name):
@@ -297,7 +297,7 @@ def order_history(offset: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=
     items = db.query(OrderItem).filter(OrderItem.order_id.in_([o.id for o in orders])).order_by(OrderItem.id).all()
     reviews = {r.order_item_id: r for r in db.query(OrderItemReview).filter(
         OrderItemReview.order_item_id.in_([i.id for i in items])).all()}
-    return [{"id": o.id, "code": o.code, "total": o.total, "deposit": deposit_of(o.total), "status": o.status,
+    return [{"id": o.id, "code": o.code, "total": o.total, "deposit": deposit_of(o.total), "status": o.status, "cancel_reason": o.cancel_reason, "refund_amount": o.refund_amount, **return_info(o),
              "receiver_name": o.receiver_name, "receiver_phone": o.receiver_phone, "shipping_address": o.shipping_address,
              "payment_status": o.payment_status, "payment_method": o.payment_method, "created_at": o.created_at,
              "items": [{"id": i.id, "product_id": i.product_id, "product_name": i.product_name,

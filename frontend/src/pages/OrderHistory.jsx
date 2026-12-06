@@ -22,6 +22,10 @@ export default function OrderHistory() {
   const [content, setContent] = useState("");
   const [sending, setSending] = useState(false);
   const [payOrder, setPayOrder] = useState(null);
+  const [returnOrder, setReturnOrder] = useState(null);
+  const [returnNote, setReturnNote] = useState("");
+  const [returnFiles, setReturnFiles] = useState([]);
+  const [returning, setReturning] = useState(false);
   const successNotice = { paid: "Thanh toán thành công! Đơn đang chờ xác nhận.", unpaid: "Đã tạo đơn. Bạn có thể bấm \"Thanh toán\" bên dưới để hoàn tất." };
   const [notice, setNotice] = useState(location.state?.checkoutSuccess ? successNotice[location.state.checkoutSuccess] || "Đặt hàng thành công! Đơn đang chờ xác nhận. Bạn thanh toán khi nhận hàng." : "");
   const [revision, setRevision] = useState(0);
@@ -62,13 +66,31 @@ export default function OrderHistory() {
   }
 
   async function cancelOrder(order) {
-    if (!window.confirm(`Hủy đơn ${order.code}?`)) return;
+    const paid = order.payment_status === "SUCCESS";
+    const policy = !paid ? "" : order.status === "PENDING" ? ` Bạn sẽ được hoàn 100% tiền cọc (${money(order.deposit)}).` : ` Đơn đã được xác nhận nên chỉ hoàn 15% giá trị đơn (${money(Number(order.deposit) / 2)}).`;
+    if (!window.confirm(`Hủy đơn ${order.code}?${policy}`)) return;
     setNotice("");
     try {
-      await api.post(`/api/orders/${order.id}/cancel`);
-      setNotice("Đã hủy đơn hàng.");
+      const { data } = await api.post(`/api/orders/${order.id}/cancel`);
+      setNotice(Number(data.refund_amount) > 0 ? `Đã hủy đơn hàng. Hoàn lại tiền cọc ${money(data.refund_amount)}.` : "Đã hủy đơn hàng.");
       setRevision(value => value + 1);
     } catch (err) { setNotice(message(err)); }
+  }
+
+  async function sendReturn(event) {
+    event.preventDefault();
+    if (returning) return;
+    setReturning(true); setNotice("");
+    const data = new FormData();
+    data.append("note", returnNote.trim());
+    returnFiles.forEach(file => data.append("files", file));
+    try {
+      await api.post(`/api/orders/${returnOrder.id}/return-request`, data, { headers: { "Content-Type": "multipart/form-data" } });
+      setNotice("Đã gửi yêu cầu. Cửa hàng sẽ xem ảnh khui hàng và phản hồi bạn sớm.");
+      setReturnOrder(null); setReturnNote(""); setReturnFiles([]);
+      setRevision(value => value + 1);
+    } catch (err) { setNotice(message(err)); }
+    finally { setReturning(false); }
   }
 
   async function deleteReview(item) {
@@ -95,7 +117,18 @@ export default function OrderHistory() {
       {error && <p role="alert">{error} <button onClick={() => window.location.reload()}>Thử lại</button></p>}
       {!loading && !error && orders.length === 0 && <section className="review-panel order-empty"><Package size={40} /><h2>Bạn chưa có đơn hàng</h2><Link to="/products">Khám phá nội thất</Link></section>}
       {orders.map(order => <article className="review-panel order-card" key={order.id}>
-        <header className="order-card-heading"><div><strong>{order.code}</strong><p>{new Date(order.created_at).toLocaleString("vi-VN")}</p>{order.code.startsWith("DEMO-") && <small>Đơn demo cũ · Không thu tiền thật</small>}<p>{order.receiver_name} · {order.receiver_phone}</p><p>{order.shipping_address}</p></div><span className="order-payment">{statusLabels[order.status]}<br /><small>{order.payment_status === "SUCCESS" ? (order.payment_method === "COD" ? "Đã thanh toán" : "Đã đặt cọc 30%") : order.status === "CANCELLED" ? "Đã hủy thanh toán" : (order.payment_method === "COD" ? "COD · Chưa thu tiền" : "Chưa đặt cọc")}</small>{order.payment_method !== "COD" && order.payment_status === "PENDING" && order.status === "PENDING" && <><br /><button type="button" onClick={() => setPayOrder(order)}>Đặt cọc</button></>}{order.status === "PENDING" && <><br /><button type="button" onClick={() => cancelOrder(order)}>Hủy đơn</button></>}</span></header>
+        <header className="order-card-heading"><div><strong>{order.code}</strong><p>{new Date(order.created_at).toLocaleString("vi-VN")}</p>{order.code.startsWith("DEMO-") && <small>Đơn demo cũ · Không thu tiền thật</small>}<p>{order.receiver_name} · {order.receiver_phone}</p><p>{order.shipping_address}</p></div><span className="order-payment">{statusLabels[order.status]}<br /><small>{order.payment_status === "SUCCESS" ? (order.payment_method === "COD" ? "Đã thanh toán" : "Đã đặt cọc 30%") : order.status === "CANCELLED" ? (Number(order.refund_amount) > 0 ? `Đã hoàn cọc ${money(order.refund_amount)}` : order.payment_status === "SUCCESS" ? "Không hoàn cọc" : "Đã hủy thanh toán") : (order.payment_method === "COD" ? "COD · Chưa thu tiền" : "Chưa đặt cọc")}</small>{order.payment_method !== "COD" && order.payment_status === "PENDING" && order.status === "PENDING" && <><br /><button type="button" onClick={() => setPayOrder(order)}>Đặt cọc</button></>}{["PENDING", "CONFIRMED"].includes(order.status) && <><br /><button type="button" onClick={() => cancelOrder(order)}>Hủy đơn</button></>}{order.status === "SHIPPING" && order.return_status !== "REQUESTED" && <><br /><button type="button" onClick={() => { setReturnOrder(returnOrder?.id === order.id ? null : order); setReturnNote(""); setReturnFiles([]); }}>Báo giao sai hàng</button></>}</span></header>
+        {order.status === "SHIPPING" && order.return_status === "REQUESTED" && <p className="order-notice">Yêu cầu giao sai hàng của bạn đang chờ cửa hàng xem xét.</p>}
+        {order.status === "SHIPPING" && order.return_status === "REJECTED" && <p className="order-notice">Cửa hàng đã từ chối yêu cầu: {order.return_response}. Bạn có thể gửi lại kèm ảnh rõ hơn.</p>}
+        {order.status === "CANCELLED" && order.return_status === "APPROVED" && <p className="order-notice">Yêu cầu giao sai hàng đã được duyệt. Đơn được hủy và hoàn 100% tiền cọc.</p>}
+        {returnOrder?.id === order.id && <form className="order-review-form" onSubmit={sendReturn}>
+          <p>Hãy khui hàng và chụp rõ sản phẩm nhận được (tối đa 5 ảnh) <strong>trước khi thanh toán phần còn lại</strong>. Nếu cửa hàng xác nhận giao sai, bạn được hoàn 100% tiền cọc.</p>
+          <label htmlFor={`return-note-${order.id}`}>Mô tả vấn đề</label>
+          <textarea id={`return-note-${order.id}`} required maxLength={500} rows={3} value={returnNote} onChange={event => setReturnNote(event.target.value)} disabled={returning} placeholder="Ví dụ: đặt bàn màu nâu nhưng nhận màu trắng" />
+          <input type="file" accept="image/jpeg,image/png,image/webp" multiple required disabled={returning} onChange={event => setReturnFiles([...event.target.files].slice(0, 5))} />
+          <small>{returnFiles.length}/5 ảnh · JPG, PNG hoặc WebP, mỗi ảnh tối đa 10 MB</small>
+          <div><button disabled={returning || !returnNote.trim() || !returnFiles.length}>{returning ? "Đang gửi..." : "Gửi yêu cầu"}</button> <button type="button" disabled={returning} onClick={() => setReturnOrder(null)}>Đóng</button></div>
+        </form>}
         {order.items.map(item => <div className="order-product-block" key={item.id}>
           <div className="order-product-row">
             {item.image_url ? <img src={productImageUrl(item.image_url)} alt={item.product_name} /> : <div className="order-image-placeholder"><Package /></div>}

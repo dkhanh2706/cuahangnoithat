@@ -3,7 +3,7 @@ import adminService from "../services/adminService";
 
 const POLL_INTERVAL_MS = 30000;
 
-// Theo dõi số đơn đang chờ xác nhận. Khi có đơn mới (mã đơn lớn hơn lần trước)
+// Theo dõi số đơn cần admin xử lý (chờ xác nhận hoặc có yêu cầu trả hàng). Khi có đơn mới (mã đơn lớn hơn lần trước)
 // thì báo qua `newOrder` để giao diện hiện thông báo.
 export default function usePendingOrders() {
   const [pending, setPending] = useState(0);
@@ -17,7 +17,7 @@ export default function usePendingOrders() {
       try {
         const summary = await adminService.getOrdersSummary();
         if (cancelled) return;
-        setPending(summary.pending);
+        setPending(summary.pending + (summary.returns || 0)); // đơn chờ xác nhận + yêu cầu trả hàng chờ duyệt
         if (lastSeenId.current !== null && summary.latest_order_id > lastSeenId.current) {
           setNewOrder(true);
         }

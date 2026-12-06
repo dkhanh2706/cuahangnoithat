@@ -59,6 +59,10 @@ def prepare_data():
         init_database.Base.metadata.create_all(connection)
         connection.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT"))
         connection.execute(text("ALTER TABLE orders ADD COLUMN IF NOT EXISTS promo_code VARCHAR(30)"))
+        connection.execute(text("ALTER TABLE orders ADD COLUMN IF NOT EXISTS cancel_reason VARCHAR(300)"))
+        connection.execute(text("ALTER TABLE orders ADD COLUMN IF NOT EXISTS refund_amount NUMERIC(15,2)"))
+        for column in ("return_status VARCHAR(10)", "return_note VARCHAR(500)", "return_evidence TEXT", "return_response VARCHAR(300)"):
+            connection.execute(text(f"ALTER TABLE orders ADD COLUMN IF NOT EXISTS {column}"))
         connection.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_orders_user_promo ON orders (user_id, promo_code) "
                                 "WHERE promo_code IS NOT NULL AND status <> 'CANCELLED'"))
     with SessionLocal() as db:

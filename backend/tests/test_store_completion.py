@@ -1,8 +1,11 @@
 """Order workflow, real collection membership and persistent newsletter tests."""
 import unittest
+from decimal import Decimal
 from uuid import uuid4
 import test_store_reviews as review_tests
 from routers.order_management import router as management_router
+from routers.order_returns import router as returns_router
+import routers.order_returns as order_returns
 from routers.store_features import router as features_router
 from utils.dependencies import get_current_user
 from models.order_review import Order, OrderItem
@@ -21,6 +24,7 @@ class StoreCompletionTests(unittest.TestCase):
         self.actor = self.admin
         self.app.dependency_overrides[get_current_user] = lambda: self.actor
         self.app.include_router(management_router)
+        self.app.include_router(returns_router)
         self.app.include_router(features_router)
 
     def tearDown(self):
@@ -37,8 +41,9 @@ class StoreCompletionTests(unittest.TestCase):
             self.client.post(f"/api/orders/{response.json()['id']}/pay", {"card_number": "1"})
         return response.json()
 
-    def transition(self, order, status):
-        return self.client.request("PATCH", f"/api/admin/orders/{order['id']}/status", {"status": status})
+    def transition(self, order, status, **extra):
+        reason = {"reason": "Test"} if status == "CANCELLED" else {}
+        return self.client.request("PATCH", f"/api/admin/orders/{order['id']}/status", {"status": status, **reason, **extra})
 
     def test_cod_lifecycle_and_customer_history(self):
         order = self.place(pay=False, promo_code="CHNT10")
@@ -68,6 +73,56 @@ class StoreCompletionTests(unittest.TestCase):
             self.assertEqual(self.db.get(Product, self.product.id).stock_quantity, 5)
         self.assertEqual(self.transition(order, "CONFIRMED").status_code, 409)
 
+    def test_return_after_delivery_forfeits_deposit_and_wrong_item_refunds_it(self):
+        for kind, refunded in (("RETURN", False), ("SHOP", True)):
+            order = self.place()
+            self.transition(order, "CONFIRMED"); self.transition(order, "SHIPPING")
+            self.assertEqual(self.transition(order, "CANCELLED", cancel_kind=kind).status_code, 200)
+            saved = self.db.get(Order, order["id"]); self.db.refresh(saved)
+            self.assertEqual(saved.payment_status, "REFUNDED" if refunded else "SUCCESS")
+            self.assertEqual(saved.refund_amount, saved.total * Decimal("0.3") if refunded else 0)
+        early = self.place()
+        self.assertEqual(self.transition(early, "CANCELLED", cancel_kind="RETURN").status_code, 409)
+
+    def multipart(self, note, photos):
+        import io
+        from PIL import Image
+        crlf = b"\r\n"
+        body = b""
+        if note is not None:
+            body += b'--XB' + crlf + b'Content-Disposition: form-data; name="note"' + crlf + crlf + note.encode() + crlf
+        for _ in range(photos):
+            buffer = io.BytesIO(); Image.new("RGB", (300, 300), "red").save(buffer, "PNG")
+            body += (b'--XB' + crlf + b'Content-Disposition: form-data; name="files"; filename="a.png"' + crlf
+                     + b'Content-Type: image/png' + crlf + crlf + buffer.getvalue() + crlf)
+        return {"body": body + b"--XB--" + crlf, "headers": [(b"content-type", b"multipart/form-data; boundary=XB")]}
+
+    def test_wrong_item_return_request_flow(self):
+        import tempfile, pathlib
+        order_returns.RETURN_DIR = pathlib.Path(tempfile.mkdtemp())
+        order_returns.config.UPLOADS_DIR = order_returns.RETURN_DIR.parent
+        order = self.place()
+        send = lambda note="Sai màu", photos=1: self.client.request("POST", f"/api/orders/{order['id']}/return-request", **self.multipart(note, photos))
+        self.assertEqual(send().status_code, 409)  # chưa giao
+        self.transition(order, "CONFIRMED"); self.transition(order, "SHIPPING")
+        self.assertEqual(send(photos=0).status_code, 422)
+        self.assertEqual(send(note=None).status_code, 422)
+        self.assertEqual(send().status_code, 200)
+        self.assertEqual(send().status_code, 409)  # đang chờ duyệt
+        self.assertEqual(self.client.get("/api/admin/orders/summary").json()["returns"], 1)
+        review = lambda approve, note="": self.client.request("POST", f"/api/admin/orders/{order['id']}/return", {"approve": approve, "note": note})
+        self.assertEqual(review(False).status_code, 422)  # từ chối phải có lý do
+        rejected = review(False, "Ảnh không rõ")
+        self.assertEqual((rejected.status_code, rejected.json()["return_status"]), (200, "REJECTED"))
+        self.assertEqual(send("Sai màu, xem lại").status_code, 200)  # được gửi lại sau khi bị từ chối
+        done = review(True)
+        self.assertEqual(done.status_code, 200)
+        saved = self.db.get(Order, order["id"]); self.db.refresh(saved)
+        self.assertEqual((saved.status, saved.payment_status, saved.return_status), ("CANCELLED", "REFUNDED", "APPROVED"))
+        self.assertEqual(saved.refund_amount, saved.total * Decimal("0.3"))
+        self.assertEqual(len(done.json()["return_evidence"]), 1)
+        self.assertEqual(review(True).status_code, 409)
+
     def test_demo_cancellation_never_increases_inventory(self):
         response = self.client.post("/api/orders/demo", self.payload())
         self.assertEqual(response.status_code, 201)
@@ -80,7 +135,6 @@ class StoreCompletionTests(unittest.TestCase):
         self.assertEqual(self.transition(order, "SHIPPING").status_code, 409)
         self.assertEqual(self.transition(order, "CONFIRMED").status_code, 200)
         self.assertEqual(self.transition(order, "SHIPPING").status_code, 200)
-        self.assertEqual(self.transition(order, "CANCELLED").status_code, 409)
         for _ in range(2):
             self.assertEqual(self.transition(order, "COMPLETED").status_code, 200)
         self.assertEqual(self.db.get(Product, self.product.id).stock_quantity, 4)
