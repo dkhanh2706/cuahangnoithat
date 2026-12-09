@@ -22,6 +22,7 @@ import { useCart } from "../context/CartContext";
 import api from "../services/api";
 import { productImageUrl } from "../services/media";
 import PaymentModal from "../components/PaymentModal";
+import ConfirmModal from "../components/ConfirmModal";
 import "../styles/Cart.css";
 
 const TRUST_BADGES = [
@@ -53,6 +54,7 @@ function Cart() {
   const [orderCode] = useState("");
   const [checkingOut, setCheckingOut] = useState(false);
   const [payOrder, setPayOrder] = useState(null);
+  const [clearOpen, setClearOpen] = useState(false);
   const checkoutLock = useRef(false);
   const checkoutRequest = useRef(null);
   const [shipping, setShipping] = useState({
@@ -269,12 +271,7 @@ function Cart() {
               </Link>
               <button
                 className="clear-all-btn"
-                onClick={() => {
-                  if (window.confirm("Xóa toàn bộ giỏ hàng?")) {
-                    clearCart();
-                    showToast("Đã xóa toàn bộ sản phẩm.", "info");
-                  }
-                }}
+                onClick={() => setClearOpen(true)}
               >
                 <RotateCcw size={14} />
                 <span>Xóa tất cả</span>
@@ -624,6 +621,16 @@ function Cart() {
       </div>
 
       {paymentModal}
+      {clearOpen && (
+        <ConfirmModal
+          title="Xóa toàn bộ giỏ hàng?"
+          confirmLabel="Xóa tất cả"
+          onClose={() => setClearOpen(false)}
+          onConfirm={() => { clearCart(); setClearOpen(false); showToast("Đã xóa toàn bộ sản phẩm.", "info"); }}
+        >
+          <p>Tất cả sản phẩm trong giỏ sẽ bị xóa.</p>
+        </ConfirmModal>
+      )}
 
       {/* ORDER SUCCESS MODAL */}
       {orderModalOpen && (

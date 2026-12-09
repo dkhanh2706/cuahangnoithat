@@ -5,6 +5,7 @@ import api from "../services/api";
 import { productImageUrl } from "../services/media";
 import ReviewCard from "../components/ReviewCard";
 import PaymentModal from "../components/PaymentModal";
+import ConfirmModal from "../components/ConfirmModal";
 import "../styles/Reviews.css";
 
 const money = value => Number(value).toLocaleString("vi-VN") + "₫";
@@ -26,6 +27,9 @@ export default function OrderHistory() {
   const [returnNote, setReturnNote] = useState("");
   const [returnFiles, setReturnFiles] = useState([]);
   const [returning, setReturning] = useState(false);
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [cancelling, setCancelling] = useState(false);
+  const [reviewTarget, setReviewTarget] = useState(null);
   const successNotice = { paid: "Thanh toán thành công! Đơn đang chờ xác nhận.", unpaid: "Đã tạo đơn. Bạn có thể bấm \"Thanh toán\" bên dưới để hoàn tất." };
   const [notice, setNotice] = useState(location.state?.checkoutSuccess ? successNotice[location.state.checkoutSuccess] || "Đặt hàng thành công! Đơn đang chờ xác nhận. Bạn thanh toán khi nhận hàng." : "");
   const [revision, setRevision] = useState(0);
@@ -65,16 +69,17 @@ export default function OrderHistory() {
     finally { submitLock.current = false; setSending(false); }
   }
 
-  async function cancelOrder(order) {
-    const paid = order.payment_status === "SUCCESS";
-    const policy = !paid ? "" : order.status === "PENDING" ? ` Bạn sẽ được hoàn 100% tiền cọc (${money(order.deposit)}).` : ` Đơn đã được xác nhận nên chỉ hoàn 15% giá trị đơn (${money(Number(order.deposit) / 2)}).`;
-    if (!window.confirm(`Hủy đơn ${order.code}?${policy}`)) return;
-    setNotice("");
+  const cancelPolicy = order => order.payment_status !== "SUCCESS" ? "" : order.status === "PENDING" ? `Bạn sẽ được hoàn 100% tiền cọc (${money(order.deposit)}).` : `Đơn đã được xác nhận nên chỉ hoàn 15% giá trị đơn (${money(Number(order.deposit) / 2)}).`;
+
+  async function cancelOrder() {
+    if (cancelling) return;
+    setCancelling(true); setNotice("");
     try {
-      const { data } = await api.post(`/api/orders/${order.id}/cancel`);
+      const { data } = await api.post(`/api/orders/${cancelTarget.id}/cancel`);
       setNotice(Number(data.refund_amount) > 0 ? `Đã hủy đơn hàng. Hoàn lại tiền cọc ${money(data.refund_amount)}.` : "Đã hủy đơn hàng.");
       setRevision(value => value + 1);
     } catch (err) { setNotice(message(err)); }
+    finally { setCancelling(false); setCancelTarget(null); }
   }
 
   async function sendReturn(event) {
@@ -93,8 +98,9 @@ export default function OrderHistory() {
     finally { setReturning(false); }
   }
 
-  async function deleteReview(item) {
-    if (deleteLock.current || sending || !window.confirm("Xóa đánh giá này? Bạn có thể viết lại đánh giá sau khi xóa.")) return;
+  async function deleteReview() {
+    const item = reviewTarget;
+    if (deleteLock.current || sending) return;
     deleteLock.current = true;
     setDeletingId(item.review.id);
     setNotice("");
@@ -104,7 +110,7 @@ export default function OrderHistory() {
       setNotice("Đã xóa đánh giá. Bạn có thể đánh giá lại sản phẩm này.");
       window.dispatchEvent(new Event("reviews-updated"));
     } catch (err) { setNotice(message(err)); }
-    finally { deleteLock.current = false; setDeletingId(null); }
+    finally { deleteLock.current = false; setDeletingId(null); setReviewTarget(null); }
   }
 
   return (
@@ -117,7 +123,7 @@ export default function OrderHistory() {
       {error && <p role="alert">{error} <button onClick={() => window.location.reload()}>Thử lại</button></p>}
       {!loading && !error && orders.length === 0 && <section className="review-panel order-empty"><Package size={40} /><h2>Bạn chưa có đơn hàng</h2><Link to="/products">Khám phá nội thất</Link></section>}
       {orders.map(order => <article className="review-panel order-card" key={order.id}>
-        <header className="order-card-heading"><div><strong>{order.code}</strong><p>{new Date(order.created_at).toLocaleString("vi-VN")}</p>{order.code.startsWith("DEMO-") && <small>Đơn demo cũ · Không thu tiền thật</small>}<p>{order.receiver_name} · {order.receiver_phone}</p><p>{order.shipping_address}</p></div><span className="order-payment">{statusLabels[order.status]}<br /><small>{order.payment_status === "SUCCESS" ? (order.payment_method === "COD" ? "Đã thanh toán" : "Đã đặt cọc 30%") : order.status === "CANCELLED" ? (Number(order.refund_amount) > 0 ? `Đã hoàn cọc ${money(order.refund_amount)}` : order.payment_status === "SUCCESS" ? "Không hoàn cọc" : "Đã hủy thanh toán") : (order.payment_method === "COD" ? "COD · Chưa thu tiền" : "Chưa đặt cọc")}</small>{order.payment_method !== "COD" && order.payment_status === "PENDING" && order.status === "PENDING" && <><br /><button type="button" onClick={() => setPayOrder(order)}>Đặt cọc</button></>}{["PENDING", "CONFIRMED"].includes(order.status) && <><br /><button type="button" onClick={() => cancelOrder(order)}>Hủy đơn</button></>}{order.status === "SHIPPING" && order.return_status !== "REQUESTED" && <><br /><button type="button" onClick={() => { setReturnOrder(returnOrder?.id === order.id ? null : order); setReturnNote(""); setReturnFiles([]); }}>Báo giao sai hàng</button></>}</span></header>
+        <header className="order-card-heading"><div><strong>{order.code}</strong><p>{new Date(order.created_at).toLocaleString("vi-VN")}</p>{order.code.startsWith("DEMO-") && <small>Đơn demo cũ · Không thu tiền thật</small>}<p>{order.receiver_name} · {order.receiver_phone}</p><p>{order.shipping_address}</p></div><span className="order-payment">{statusLabels[order.status]}<br /><small>{order.payment_status === "SUCCESS" ? (order.payment_method === "COD" ? "Đã thanh toán" : "Đã đặt cọc 30%") : order.status === "CANCELLED" ? (Number(order.refund_amount) > 0 ? `Đã hoàn cọc ${money(order.refund_amount)}` : order.payment_status === "SUCCESS" ? "Không hoàn cọc" : "Đã hủy thanh toán") : (order.payment_method === "COD" ? "COD · Chưa thu tiền" : "Chưa đặt cọc")}</small>{order.payment_method !== "COD" && order.payment_status === "PENDING" && order.status === "PENDING" && <><br /><button type="button" onClick={() => setPayOrder(order)}>Đặt cọc</button></>}{["PENDING", "CONFIRMED"].includes(order.status) && <><br /><button type="button" onClick={() => setCancelTarget(order)}>Hủy đơn</button></>}{order.status === "SHIPPING" && order.return_status !== "REQUESTED" && <><br /><button type="button" onClick={() => { setReturnOrder(returnOrder?.id === order.id ? null : order); setReturnNote(""); setReturnFiles([]); }}>Báo giao sai hàng</button></>}</span></header>
         {order.status === "SHIPPING" && order.return_status === "REQUESTED" && <p className="order-notice">Yêu cầu giao sai hàng của bạn đang chờ cửa hàng xem xét.</p>}
         {order.status === "SHIPPING" && order.return_status === "REJECTED" && <p className="order-notice">Cửa hàng đã từ chối yêu cầu: {order.return_response}. Bạn có thể gửi lại kèm ảnh rõ hơn.</p>}
         {order.status === "CANCELLED" && order.return_status === "APPROVED" && <p className="order-notice">Yêu cầu giao sai hàng đã được duyệt. Đơn được hủy và hoàn 100% tiền cọc.</p>}
@@ -135,7 +141,7 @@ export default function OrderHistory() {
             <div className="order-product-info"><h2>{item.product_name}</h2><p>{money(item.unit_price)} × {item.quantity}</p><strong>{money(item.subtotal)}</strong></div>
             {!item.review && order.payment_status === "SUCCESS" && order.status !== "CANCELLED" && <button className="order-comment" aria-expanded={selected?.id === item.id} aria-controls={`review-form-${item.id}`} onClick={() => { setSelected(selected?.id === item.id ? null : item); setContent(""); setRating(5); setNotice(""); }} disabled={sending}><MessageSquare size={18} /> Đánh giá</button>}
           </div>
-          {item.review && <div className="order-existing-review"><ReviewCard review={item.review} /><button type="button" className="delete-review-btn" onClick={() => deleteReview(item)} disabled={deletingId !== null || sending}><Trash2 size={16} />{deletingId === item.review.id ? "Đang xóa..." : "Xóa đánh giá"}</button></div>}
+          {item.review && <div className="order-existing-review"><ReviewCard review={item.review} /><button type="button" className="delete-review-btn" onClick={() => setReviewTarget(item)} disabled={deletingId !== null || sending}><Trash2 size={16} />{deletingId === item.review.id ? "Đang xóa..." : "Xóa đánh giá"}</button></div>}
           {selected?.id === item.id && <form id={`review-form-${item.id}`} className="order-review-form" onSubmit={submit}>
             <fieldset disabled={sending}><legend>Chọn số sao</legend><div className="rating-buttons">{[1, 2, 3, 4, 5].map(value => <button type="button" key={value} aria-label={`${value} sao`} aria-pressed={rating === value} onClick={() => setRating(value)}><Star fill={value <= rating ? "currentColor" : "none"} /></button>)}</div></fieldset>
             <label htmlFor={`content-${item.id}`}>Cảm nhận về {item.product_name}</label>
@@ -147,6 +153,13 @@ export default function OrderHistory() {
         <footer className="order-total">Tổng đơn hàng <strong>{money(order.total)}</strong>{order.payment_method !== "COD" && order.status !== "CANCELLED" && <small> · {order.payment_status === "SUCCESS" ? `Đã cọc ${money(order.deposit)} · Còn thu khi nhận hàng ${money(Number(order.total) - Number(order.deposit))}` : `Cần cọc ${money(order.deposit)}`}</small>}</footer>
       </article>)}
       {payOrder && <PaymentModal order={payOrder} onLater={() => setPayOrder(null)} onPaid={() => { setPayOrder(null); setNotice("Đặt cọc thành công! Cửa hàng sẽ duyệt đơn và liên hệ bàn giao."); setRevision(v => v + 1); }} />}
+      {cancelTarget && <ConfirmModal title={`Hủy đơn ${cancelTarget.code}?`} confirmLabel="Xác nhận hủy đơn" cancelLabel="Giữ lại đơn" busy={cancelling} onConfirm={cancelOrder} onClose={() => setCancelTarget(null)}>
+        <p>Bạn có chắc muốn hủy đơn hàng này không? Thao tác không thể hoàn tác.</p>
+        {cancelPolicy(cancelTarget) && <p className="pay-badge">{cancelPolicy(cancelTarget)}</p>}
+      </ConfirmModal>}
+      {reviewTarget && <ConfirmModal title="Xóa đánh giá này?" confirmLabel="Xóa đánh giá" busy={deletingId !== null} onConfirm={deleteReview} onClose={() => setReviewTarget(null)}>
+        <p>Bạn có thể viết lại đánh giá sau khi xóa.</p>
+      </ConfirmModal>}
       {loading && <p role="status">Đang tải đơn hàng...</p>}
       {hasMore && <button disabled={loading} onClick={loadMore}>Xem thêm đơn hàng</button>}
     </main>

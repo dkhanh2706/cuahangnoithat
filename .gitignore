@@ -56,3 +56,6 @@ CLAUDE.md
 
 # More OS files
 Desktop.ini
+
+# Docker / build output
+frontend/dist/

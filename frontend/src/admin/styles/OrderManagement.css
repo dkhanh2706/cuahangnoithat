@@ -31,5 +31,20 @@
 .order-detail-total strong { color: var(--admin-gold-text); }
 .order-admin-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .store-admin-notice, .store-admin-confirm { border: 1px solid var(--admin-border-hover); padding: 16px; border-radius: 10px; margin: 16px 0; color: var(--admin-gold-text); }
-.store-admin-confirm button { margin: 10px 10px 0 0; }
+.store-admin-confirm { background: var(--admin-bg-surface); border: 1px solid var(--admin-border-hover); border-left: 4px solid var(--admin-gold); padding: 20px 22px; border-radius: 12px; box-shadow: 0 6px 18px rgba(25, 30, 27, 0.06); display: flex; flex-direction: column; gap: 14px; }
+.store-admin-confirm.is-danger { border-left-color: var(--admin-rose); }
+.store-admin-confirm h3 { margin: 0; color: var(--admin-text-strong); font-size: 15px; }
+.store-admin-confirm.is-danger h3 { color: var(--admin-rose-text); }
+.store-admin-confirm p { margin: 0; }
+.store-admin-confirm .confirm-text { color: var(--admin-text-main); font-size: 14px; }
+.store-admin-confirm .confirm-warning { color: var(--admin-rose-text); background: var(--admin-rose-bg); padding: 10px 12px; border-radius: 8px; font-size: 13px; }
+.cancel-form { display: flex; flex-direction: column; gap: 14px; }
+.cancel-form label { display: flex; flex-direction: column; gap: 6px; }
+.cancel-form label > span { color: var(--admin-text-muted); font-size: 12px; font-weight: 600; letter-spacing: .3px; }
+.cancel-form select, .cancel-form input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; background: var(--admin-bg-base); color: var(--admin-text-main); border: 1px solid var(--admin-tint-strong); border-radius: 8px; font: inherit; font-size: 14px; }
+.cancel-form select:focus, .cancel-form input:focus { outline: none; border-color: var(--admin-gold); box-shadow: 0 0 0 3px var(--admin-gold-light); }
+.cancel-form input::placeholder { color: var(--admin-text-dim); }
+.confirm-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.store-admin-confirm .return-photos { display: flex; flex-wrap: wrap; gap: 8px; }
+.store-admin-confirm .return-photos img { margin: 0; }
 @media (max-width: 700px) { .store-admin-heading { flex-direction: column; align-items: flex-start; } .order-detail-grid { grid-template-columns: 1fr; } .order-admin-detail { padding: 16px; } .store-admin-pagination { flex-wrap: wrap; } }
